@@ -96,7 +96,7 @@ cannot be wrong.
 them.** Which tool, plugin, harness or agent did the work belongs in the session
 log; a trailer for it is metadata wearing the costume of rationale.
 
-**The one exception is which model wrote the code.** What you need while writing
+**The one exception is which model wrote what the commit holds.** What you need while writing
 the message is the criterion, not the case for it: **the identity is the model;
 how it was invoked is session-log material.** So the harness that drove it, the
 service that served it, the effort level and the context window stay out — a

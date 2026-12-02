@@ -90,7 +90,8 @@ The full version, with its reasoning, is
 ## AI assistance
 
 AI assistance is welcome and expected to be disclosed. Use one `Assisted-by: AGENT:MODEL` line
-per agent that contributed, naming the model id it actually ran as, and nothing else:
+per model whose output is in the change, naming the model id it actually ran as, and nothing else.
+A model that only reviewed the change is named in `Reviewed:` instead:
 
 ```
 Assisted-by: Claude:claude-opus-5-5

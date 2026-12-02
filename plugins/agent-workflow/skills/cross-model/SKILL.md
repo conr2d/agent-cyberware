@@ -52,8 +52,8 @@ architecture invariants, conformance rules.
 - Adds **independent reviews** as the unit's nature and risk warrant, always for high-risk
   units. Each reviewer is distinct from the author and orchestrator, with a fresh context and
   a different model where available. The orchestrator weighs the evidence, decides which
-  findings stand, folds fixes and seals. `Reviewed:` names each review and what was done
-  with its findings.
+  findings stand, folds fixes and seals. `Reviewed:` names each review by its model; the
+  findings themselves stay out of history unless one is a decision worth keeping.
 - Owns all git history. The author's output is raw material; the reviewer is accountable for
   what lands.
 
@@ -164,21 +164,33 @@ afterwards.
   recommit — so history shows the reviewed state, not the back-and-forth. The exception is a
   fix carrying a lesson a later unit would otherwise re-learn: it gets its own commit, with a
   `Lesson:` trailer.
-- **`Assisted-by:`, one line per agent that contributed, reviewer included.** The kernel's form
-  (`Documentation/process/coding-assistants.rst`) narrowed: the agent's name, in the one spelling
-  the repository keeps for it, a colon, the **model id it was actually run as**, and nothing
-  else — no email, no display name, and none of the analysis tools the kernel would allow after
-  it. A reviewer-only seal carries just the reviewer's line, and **no agent gets
+- **`Assisted-by:`, one line per model whose output is in the commit** — the author's, and the
+  orchestrator's, which wrote the spec, folded the fixes and wrote the message. One line per
+  model, not per role: a model that held two roles appears once. An independent review is
+  evidence, not output — it goes in `Reviewed:` under the same `Agent:model` token, even when a
+  finding was folded, since a model already named wrote the fix; a reviewer that writes part of
+  the commit itself earns a line for that. A separate design session earns a line only where its text lands in the commit. The
+  kernel's form (`Documentation/process/coding-assistants.rst`) narrowed: the agent's name, in
+  the one spelling the repository keeps for it, a colon, the **model id it was actually run as**,
+  and nothing else — no email, no display name, and none of the analysis tools the kernel would
+  allow after it. A reviewer-only seal carries just the reviewer's line, and **no agent gets
   `Co-Authored-By:` or `Signed-off-by:`**.
 
   ```
-  Assisted-by: Codex:gpt-6.1-sol
+  Reviewed: cold diff review by Claude:claude-sonnet-5-5; Done-when battery re-run
+  Assisted-by: Codex:gpt-6.2-sol
   Assisted-by: Claude:claude-opus-5-5
   ```
 
-- **The model is named because it is known, not guessed** — the orchestrator sets the author's on
-  the call and the harness states the reviewer's. Where a pass is delegated to a sub-agent whose
-  model is not certain, name it in `Reviewed:` and **omit the trailer** rather than inventing one.
+- **The model is named because it is known, not guessed** — the orchestrator sets the author's
+  and each review's on the call, and the harness states its own. Where it is not certain — a
+  sub-agent whose model the harness does not state — describe the pass in `Reviewed:` without a
+  model token, and if it wrote part of the commit, **omit its trailer** rather than invent one.
+- **Findings stay out of the message.** A later session reads every line of it, so a line has to
+  change what that session does. A folded finding is already the diff; a count of findings is
+  process. A rejected finding that a later session would plausibly raise again earns a
+  `Rejected:` line; one that teaches something earns `Lesson:`; the rest stays in the session log
+  or the pull request.
 - **Auto-seal is allowed.** Once a unit passes review + verification (+ independent review for
   high-risk), the reviewer seals without asking and reports the result. Per-unit human
   confirmation is not required.
@@ -206,8 +218,8 @@ code — a reactive declaration, a lifetime, an `await`, a lazily initialised ha
 decision no document states — so the rejected option returns as an implementation shape that the
 plan and the spec both read as consistent with themselves.
 
-**A skipped loop is recorded, not silent.** The reviewer-only `Assisted-by:` line already says
-who authored the unit; what the body owes is *why* the loop was skipped, so a later reader finds
+**A skipped loop is recorded, not silent.** The `Assisted-by:` lines already say which models
+produced the unit; what the body owes is *why* the loop was skipped, so a later reader finds
 a decision rather than an omission. Without that line, a branch whose units did not all get a
 cold read reads as though they did, and the guarantee is extended to the commits that never
 earned it.
