@@ -44,10 +44,23 @@ exactly one.
 The name before the colon is held to the same standard: **one spelling per agent, across the
 repository.** `git log --grep` is case-sensitive unless given `-i`, so `Grok:` beside `grok:`
 counts as two lanes, and a case-sensitive search for one finds only part of it. That search is
-what the observability above rests on, and what it shows is which units a model contributed to,
-reviewer included — not in which role. Where history already holds two spellings, choose one and
+what the observability above rests on, and what it shows is which units hold a model's output — not in
+which role. Where history already holds two spellings, choose one and
 use it for every new trailer; the old commits stay, and a search across them still needs `-i` or
 both spellings. Nothing refuses the second spelling, and nothing reports the split.
+
+## A review is evidence, not a line
+
+Until 2026-12-02 the rule read *one line per agent that contributed, reviewer included*, written
+when the only reviewer was the orchestrator that seals. Once independent reviews could be added as
+a unit warrants, that wording gave each one a line, and the trailers stopped answering the question
+they exist for: which model produced this unit. A review's findings usually change the commit through
+a fix that the author or the orchestrator writes, and both already have a line; a reviewer that
+writes committed text itself earns one for that. What a model trial
+wants to know about a reviewer — what it checked — is what `Reviewed:` already
+records, so the review's model goes there, in the same `Agent:model` token a search can
+find. What it caught stays out: the folded findings are the diff, and a rejected one that matters
+is a `Rejected:` line, not a tally.
 
 ## What does not go in
 

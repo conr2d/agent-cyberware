@@ -119,3 +119,33 @@ units and left who judges independent findings unstated. It now says reviews may
 the unit warrants and that the orchestrator judges the findings and is accountable for what
 lands. `Reviewed:` now names each review and what was done with its findings. No new section,
 so no new inventory row.
+
+### 2026-12-02 — `Assisted-by:` names output; reviews are named in `Reviewed:`
+
+The trailer rule read *one line per agent that contributed, reviewer included*. It was written
+when the only reviewer was the orchestrator that seals, and the 2026-11-27 entry above made
+independent reviews something a unit adds as it warrants. Read together, every review earned a
+line, and `git log` no longer said which models produced a unit. The operator asked how far the
+trailer should go once design, orchestration, implementation and review can sit in different
+sessions.
+
+The line now follows output: the author and the orchestrator, one line per model whatever roles
+it held, and a separate design session only where its text lands in the commit. A review's model
+goes in `Reviewed:` under the same `Agent:model` token, so a model trial can still search for it.
+The reasoning is in `attribution.md`, under *A review is evidence, not a line*.
+
+The first draft also had `Reviewed:` carry each review's outcome, as the 2026-11-27 entry asked.
+The operator pushed back: a later session reads the whole message, so a line that changes nothing
+it does is context spent. Findings now stay out — the folded ones are the diff, and a rejected
+one worth keeping is a `Rejected:` line — and *Sealing policy* says so in a bullet of its own.
+This reverses the 2026-11-27 wording in Roles.
+
+An independent review then found the old wording surviving in `CONTRIBUTING.md` and in
+`maintenance.md`'s claim that the trailer count says which units were paired, and an edge the
+draft missed: a reviewer that writes committed text itself. All three were folded. It also asked
+for a fresh review of any reviewer-written patch; that was not adopted, since the orchestrator
+already reads every line it seals.
+
+The rule applies forward; earlier commits keep their lines. Written by the orchestrator without
+an author dispatch, as a wording change verifiable by reading. No new section, so no new
+inventory row.

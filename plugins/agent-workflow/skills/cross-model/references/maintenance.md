@@ -54,7 +54,7 @@ mapping to a row here is a rule that has lost its reason.
 | **Two of the spec's own lists in conflict** | deriving the file list from the Done-when as its own pass after it — the guardrail list and the checks are written at different moments and nothing else reconciles them, so the author receives the conflict and resolves it |
 | **A file the spec's own change implies and no check names** | the second, structural derivation — callers of a changed signature, construction sites of a changed struct — and grepping the resulting paths rather than reading them |
 | **A rejected option returning wearing a different vocabulary** | the cold diff read, and only it: a rejection on timing, ordering or lifetime is a claim about a mechanism, and the mechanism is in the code and in no document |
-| **A branch reading as though every unit had a cold read** | the `Assisted-by:` count already says *which* units were paired; the body of a skipped unit says *why*, so the skip reads as a decision rather than as an omission |
+| **A branch reading as though every unit had a cold read** | the `Assisted-by:` lines already say *which* models produced each unit; the body of a skipped unit says *why*, so the skip reads as a decision rather than as an omission |
 
 ## Section inventory
 
