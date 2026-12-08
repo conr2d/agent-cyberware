@@ -23,7 +23,7 @@ perishable go in `models.md` with a date on them.
 
 **Opt-in files exist as of 2026-08-27** — the same tier as the other references by cost, and
 different only in what opens them. `opencode.md`, `hermes.md`,
-`grok.md`, `devin.md`, `sandboxed.md` and `agy.md` are each referenced from `../SKILL.md` by a single line
+`grok.md`, `devin.md`, `pi.md`, `sandboxed.md` and `agy.md` are each referenced from `../SKILL.md`
 and opened only when the caller has named the thing they cover. Everything about them — surface,
 traps, config, probes — lives in the one file, so a standard pass neither runs their probes nor
 is made wrong by them going stale.
@@ -37,6 +37,9 @@ Two kinds qualify, and the test is the same in both: **who can reach it.**
   devin joined on 2026-11-15 on the same ground: a Devin account's quota and a model lineage
   (SWE-2, from Kimi K3) none of the other lanes share, which is provider diversity for an
   author lane.
+  Pi provides a local diff reviewer through Strata and a JSON stream. Pi can exit zero
+  after a failed request or an invalid review, so the opt-in reference owns the
+  checks a driver needs to distinguish those outcomes.
 - *A precondition the guide's reader does not have.* `sandboxed.md` needs an outer confinement
   layer; on a bare machine, following the canonical commands, none of it is reachable.
   `agy.md` needs a caller Antigravity's terms permit, which the reader of this skill usually
