@@ -333,3 +333,24 @@ and `denyWrite` against worktree registration.
 on `opencode debug agents`, and a worktree probe that now also asserts the run answered and
 removes any worktree it made. Each was run as written and against a legacy block as a control:
 `deny` ×4 against `allow` for `execute`, and ok against FAIL.
+
+### 2026-12-07 — Pi can exit zero without a review
+
+Added an opt-in Strata diff reviewer and a trigger case. Executed on Pi 1.8.0 and Strata
+0.2.28, with an isolated Pi configuration, the advertised model ID, no session or tools, and
+the contract and diff on stdin. The provider used OpenAI Chat Completions on loopback.
+
+Each model saw three introduced regressions (a consumed iterator item, a checkpoint advanced
+before publish, and an inclusive upper bound) and one equivalent refactor, once each.
+`qwen3.8-flash-next-unsloth-ud-q5_k_xl` identified all three and
+`qwen4-35b-a3b-ud-q4_k_xl` identified two. Both returned `NO_FINDINGS` on the refactor.
+Both overstated the iterator bug: `any()` consumes through the first match, leaving
+later items available. Qwen4's boundary verdict was literal `<tool_call>` text. The trace
+contained no tool execution. Its final assistant message reported `stop`, and the process
+exited zero. The sample supports using the findings as review input with verification.
+
+An authenticated request with an invalid key also exited zero, with HTTP 401 in the final
+assistant `message_end`, `stopReason: "error"`, and empty stdout answer text and stderr.
+The successful authenticated retry used Pi's dollar-prefixed environment interpolation.
+`strata connect pi` printed the provider template. Pi's JSON documentation supplies
+the distinction between `agent_end` and `agent_settled`. The recorded runs emitted both.
