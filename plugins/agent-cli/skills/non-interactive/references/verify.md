@@ -7,15 +7,16 @@
 Every fact in `../SKILL.md` and `models.md` came from one of the commands below. Run the
 relevant one instead of trusting a cached value.
 
-Scope: the two CLIs in `../SKILL.md`, on a bare machine. **`opencode.md`, `hermes.md`,
-`grok.md`, `devin.md`, `sandboxed.md` and `agy.md` each carry their own probes**, deliberately not here — a
-standard pass does not run them, and their facts going stale does not make this file wrong. Run
-those when opencode, hermes, grok, devin, an outer sandbox, or agy is what you are checking.
+Scope: the three CLIs in `../SKILL.md` (Claude Code, Codex, and agy), on a bare machine.
+**`opencode.md`, `hermes.md`, `grok.md`, `devin.md`, `pi.md` and `sandboxed.md` each carry
+their own probes**, deliberately not here — a standard pass does not run them, and their facts
+going stale does not make this file wrong. `agy.md` holds `agy`'s `stream-json` and argv-error
+probes; the core one-shot `agy` probes are below.
 
 ## Versions
 
 ```sh
-claude --version && codex --version
+claude --version && codex --version && agy --version
 ```
 
 ## Model catalogs
@@ -42,6 +43,8 @@ for m in d['models']:
           '|', [l['effort'] for l in m['supported_reasoning_levels']],
           '|', m.get('description'))
 "
+# agy — live model listing (verify any pinned slug by invoking it, not by listing alone)
+agy models
 ```
 
 **The cache is a listing, not a contract, so absence from it settles nothing.** Verify a slug by
@@ -104,10 +107,33 @@ echo "What was the code word? Reply with that word only." \
   | claude --resume "$SID" -p --output-format json --model haiku \
   | python3 -c "import json,sys; print(json.load(sys.stdin)['result'])"
 # expected: first prints $SID, second recalls the word
+
+# agy: stdin dropped beside -p, plain stdin works, --conversation resume round-trips,
+# a tool requiring approval reports SUCCESS at exit 0, and a bogus model sets .error
+echo "The secret word is LARCH." \
+  | agy -p "What secret word came in on stdin? If none did, reply exactly NOSTDIN." \
+        --model gemini-4-carbon-low --output-format json
+echo "Reply with exactly: PLAIN_STDIN_OK" \
+  | agy --model gemini-4-carbon-low --output-format json
+CID=$(echo "The code word is LARCH. Reply with exactly: OK" \
+  | agy --model gemini-4-carbon-low --output-format json \
+  | python3 -c "import json,sys; print(json.load(sys.stdin)['conversation_id'])")
+agy --conversation "$CID" -p "What was the code word? Reply with that word only." \
+  --model gemini-4-carbon-low --output-format json \
+  | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['conversation_id'] == '$CID', repr(d['response']))"
+agy -p "Run the shell command: echo TOOLRAN. Then reply with its output." \
+  --model gemini-4-carbon-low --output-format json >/tmp/agy_deny.json; rc=$?
+python3 -c "import json; d=json.load(open('/tmp/agy_deny.json')); print('rc=$rc', d.get('status'), repr(d.get('response')), d.get('error'), d.get('denied_actions'))"
+rm -f /tmp/agy_deny.json
+agy -p "say OK" --model no-such-model-9x --output-format json
+# expected: first NOSTDIN (exit 0); second PLAIN_STDIN_OK\n (exit 0); resume prints True 'LARCH\n';
+# denied-tool (under a policy requiring approval for shell) prints rc=0 SUCCESS '' None with
+# .denied_actions populated; bogus model exits 1 with status ERROR and .error populated.
+# Run outside any outer sandbox; see agy.md for extended stream-json and argv-error probes.
 ```
 
 **A `-p` subprocess can write to the invoking project's memory, and the envelope never says
-so.** The probe above asked the author to *remember* a word until 2026-10-03, and the run
+so.** The Claude resume probe above asked the author to *remember* a word until 2026-10-03, and the run
 persisted it as a memory file in the project the driver was invoked from — exit 0, nothing on
 either stream, no field in the envelope naming the write. Running this pass therefore left a
 junk entry behind, which is how the behaviour was found. The phrasing is now declarative for
@@ -126,6 +152,9 @@ echo hi | codex exec - --json --skip-git-repo-check \
   | python3 -c "
 import json,sys
 for l in sys.stdin: print(json.loads(l).get('type'))"
+
+agy -p hi --model gemini-4-carbon-low --output-format json \
+  | python3 -c "import json,sys; print(sorted(json.load(sys.stdin)))"
 ```
 
 Note `claude --output-format stream-json` requires `--verbose`, and emits additional event

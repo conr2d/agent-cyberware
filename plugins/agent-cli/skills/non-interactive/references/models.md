@@ -110,29 +110,48 @@ Subscription quota is enforced per account and surfaces mid-run, not at launch: 
 comes back as an `error` event followed by `turn.failed` with a reset time in the message,
 exit 1. Model choice does not route around it.
 
+## agy — `--model <id>` (and optional `--effort`)
+
+Read from `agy models` on 2026-12-26 under agy 1.6.4 (`gemini-4-carbon-low` invoked across
+probes; other listed slugs not individually invoked). `gemini-3.8-flash-*`, `claude-*-4-6` and
+`gpt-oss-120b-medium` are absent from the catalogue (`gemini-3.8-flash-low` confirmed rejected
+with exit 1). Always pin `--model` explicitly — an unpinned `stream-json` run omits the model
+from `init` (last observed on 1.5.13), and agy self-updates on its own schedule. Effort is
+baked into the slug or passed via `--effort <level>` (check `agy --help`; 1.6.4 help lists
+`none`, `low`, `medium`, `high`, `xhigh`, `max`); a suffixed slug with a different `--effort`
+exits 1 (measured on 1.5.13).
+
+- Gemini 4 / Helium / Hydrogen: `gemini-4-neon-{low,medium,high,xhigh}`,
+  `gemini-4-carbon-{low,medium,high}`, `gemini-helium-{low,medium,high,xhigh}`,
+  `gemini-4-hydrogen-{low,medium,high,xhigh}`
+- Orchestrators: `gemini-pro-orchestrator-neon`, `gemini-pro-orchestrator`
+- Third-party on Antigravity: `claude-opus-5-5-{low,medium,high}`,
+  `claude-sonnet-5-5-{low,medium,high}`
+
+See `agy.md` for catalogue stability notes and full `agy` probes.
+
 ## Complexity-hint routing
 
 For a driver that classifies work as fast / default / strong:
 
-| Hint | Claude | Codex |
-|---|---|---|
-| `fast` | `haiku` | `gpt-6-luna` (or `gpt-reserve`) |
-| `default` | `sonnet` (or explicit `claude-sonnet-5-6`) | `gpt-6.2-sol` |
-| `strong` | `opus` (or explicit `claude-opus-5-6`) | `gpt-6.3-astra` (listed with a level list; not yet invoked here — fallback `gpt-6-astra`, last `OK` 2026-10-30) |
+| Hint | Claude | Codex | agy |
+|---|---|---|---|
+| `fast` | `haiku` | `gpt-6-luna` (or `gpt-reserve`) | unbenchmarked (see `agy.md`) |
+| `default` | `sonnet` (or explicit `claude-sonnet-5-6`) | `gpt-6.2-sol` | unbenchmarked (see `agy.md`) |
+| `strong` | `opus` (or explicit `claude-opus-5-6`) | `gpt-6.3-astra` (listed with a level list; not yet invoked here — fallback `gpt-6-astra`, last `OK` 2026-10-30) | unbenchmarked (see `agy.md`) |
 
-**Each tier picks a model, on both.** Every vendor ships its own three-rung ladder and the
-hint maps onto it directly — Codex's cache descriptions name *most capable* / *go-to, everyday
-work* / *fast and affordable, easier tasks*. `gpt-6.1-terra` is left out of this routing table
+**Each tier picks a model, on Claude and Codex.** Both ship a three-rung ladder and the hint
+maps onto it directly — Codex's cache descriptions name *most capable* / *go-to, everyday work*
+/ *fast and affordable, easier tasks*. `gpt-6.1-terra` is left out of this routing table
 because its description names a specialty — visual understanding and computer use — rather than
 a rung. Routing a tier by holding the model fixed and moving effort throws that distinction
-away and substitutes a guess for it.
-**The third vendor measured here agrees and is no longer in this table**: agy's ladder is in
-`agy.md`, which left the guide on terms grounds rather than because the pattern broke.
+away and substitutes a guess for it. agy's Gemini 4 / Helium / Hydrogen rungs have not yet been
+benchmarked here.
 
-**Effort is a second, orthogonal dial, and both expose one** — `--effort` on both Claude and
-Codex (since codex-cli 0.180.0; previously `-c model_reasoning_effort=`). Use it to trim cost
-and latency *within* a tier, and keep it free for whatever second knob the driver needs. It is
-not the tier mechanism.
+**Effort is a second, orthogonal dial, and all three expose one** — `--effort` on Claude, Codex
+(since codex-cli 0.180.0; previously `-c model_reasoning_effort=`), and agy (or baked into
+agy's slug). Use it to trim cost and latency *within* a tier, and keep it free for whatever
+second knob the driver needs. It is not the tier mechanism.
 
 **Only Claude's ladder continues above `strong`.** Claude's `fable` sits above `opus`, so a
 driver with a fourth hint has a model to send it to there. Codex lists no model above its

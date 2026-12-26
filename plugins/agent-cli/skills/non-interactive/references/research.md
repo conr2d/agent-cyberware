@@ -58,8 +58,9 @@ Findings behind the judgment calls:
 
 **Re-run 2026-11-20, per-spawn only**, Claude Code 2.1.329 (`haiku` resolving to
 `claude-haiku-5-5`) and codex-cli 0.171.0, with a prompt just under 1KB and the same
-three-sentence ask. Resident mode was not re-run for these two. agy is not driven from this
-session, for the reason `agy.md` gives; its re-run, by an agy session, follows.
+three-sentence ask. Resident mode was not re-run for these two. agy was not driven from that
+session for the terms reason then in force (lifted 2026-12-26; see `history.md`); its re-run,
+by an agy session, follows.
 
 - Claude, `--effort low`: wall 3.5–4.5s, `ttft_ms` about 1.0–1.8s, `duration_ms` about 1.8–2.4s,
   over three runs. With `MAX_THINKING_TOKENS=0` added: wall 4.3–4.7s over three, no faster.

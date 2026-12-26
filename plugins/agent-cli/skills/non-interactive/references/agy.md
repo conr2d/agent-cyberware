@@ -1,34 +1,29 @@
-# agy (Antigravity) — opt-in, because of who may drive it
+# agy (Antigravity) — deep dive (`stream-json` and terms)
 
-> **Opt-in, like `sandboxed.md`.** `../SKILL.md` documents Claude Code and Codex, which any
-> caller may drive. agy is different: its terms turn on *who* is driving, and the caller that
-> loads this skill is usually the one that may not. Open this file when the driver is agy
-> itself, or when you are writing a script or a CI job a person will run. Nothing in
-> `../SKILL.md` assumes any of it.
+> **Companion to `../SKILL.md`.** One-shot `agy --output-format json`, `--conversation` resume,
+> and the two one-shot silent traps live in `../SKILL.md`. Open this file for `stream-json`
+> multi-turn mode, the terms boundaries, the full model catalogue notes, and agy-only probes.
 
-**The terms judgement, 2026-08-31, re-read 2026-11-20. Read from the published agreement, not verified with the
-vendor** — a document-grade claim, weaker than the executed ones below, and the kind that
-changes without notice. Re-read it before relying on this file. Antigravity's Additional Terms
-of Service, section 6, *Prohibited Conduct*, carries two clauses that bear on a driver:
+**The terms judgement, updated 2026-12-26. Read from the published
+[Antigravity Additional Terms of Service](https://antigravity.google/terms/) (§6) and official
+documentation, not verified with the vendor** — a document-grade claim, weaker than the
+executed ones below, and the kind that changes without notice. Re-read before relying on this
+file.
 
-- *"Using third party software, tools, or services to access the Service (e.g. using OpenClaw
-  with Antigravity OAuth) is a breach of this Agreement."*
-- *"You must not abuse, harm, interfere with, or disrupt the Service. This includes, but is not
-  limited to, using the Service in connection with products not provided by us."*
-
-**Neither forbids non-interactive use. Both turn on the caller**, and the second is the one that
-bites:
+The current terms explicitly separate **running the unmodified Antigravity harness through
+supported interfaces** (permitted) from **credential extraction or raw model proxying**
+(prohibited):
 
 | driver | reading |
 |---|---|
-| A third-party client speaking to the backend on Antigravity OAuth | Prohibited. This is the example the agreement names. |
-| **Another vendor's agent spawning `agy`** — Claude Code, Codex, an orchestrator | *In connection with products not provided by us.* This is the case to avoid, and it is the one a reader of this skill is most likely to be in. |
-| agy driving agy, or a person's own script, CI job, or shell | No third party, no foreign product. Nothing here reaches it. |
+| Unmodified `agy` invoked via supported interfaces (`agy -p`, ACP UI wrapping, or called as a tool/subagent from another harness such as Claude Code or Codex) | **Permitted.** Explicitly allowed by the published terms; this is why `agy` returned to `../SKILL.md`. |
+| Extracting or replaying Antigravity OAuth tokens in third-party software outside the official runtime | **Prohibited.** |
+| Modifying/bypassing the runtime, or repurposing the Antigravity harness as a **raw model proxy** for an external agent loop or inference backend | **Prohibited.** |
+| Sharing, pooling, or reselling individual entitlements across multiple users | **Prohibited.** |
 
-The first clause is arguable for `agy` specifically, since the CLI is first-party rather than a
-third-party client; the second is not, and it is sufficient on its own. Auth closes the obvious
-escape: agy is **OAuth only**, so there is no API-key path that would make the account something
-other than a subscription being used by a foreign product.
+Auth in the tested setup is Google account OAuth; Google's CLI install docs also document
+Gemini API key and enterprise ADC authentication (doc-grade, not executed here). Keep
+invocations inside the unmodified `agy` binary and never use it as a raw inference proxy.
 
 **Everything below was executed unless marked otherwise, not read off `--help`. Last verified:
 2026-12-26** (agy 1.6.4, from a plain shell with no outer sandbox; probes executed on
@@ -37,14 +32,14 @@ any outer sandbox.** On 2026-11-20 a first run under srt saw the denied-tool pro
 `.denied_actions` and a tool failure explained in `.response`, while the plain-shell run showed
 the trap as documented. That agy's own sandbox failing to nest under srt is the cause is
 inferred, by analogy with Codex in `sandboxed.md`, and was not isolated.
-The probes are at the end of this file rather than in `verify.md`, so a standard pass neither
-runs them nor is made wrong by them going stale.
+The core one-shot probes are in `verify.md`; this file carries the extended `stream-json` and
+argv-error probes at the end.
 
 ## Quick reference
 
 | | Prompt | Stdin | JSON out | Resume | Auth |
 |---|---|---|---|---|---|
-| **agy** | `-p "<prompt>"` inline, or stdin | plain text with no `-p` ✅; `-p` wins and stdin is dropped | `--output-format json` | `--conversation <id>` | OAuth only |
+| **agy** | `-p "<prompt>"` inline, or stdin | plain text with no `-p` ✅; `-p` wins and stdin is dropped | `--output-format json` | `--conversation <id>` | Google OAuth (tested); API key / ADC doc-grade |
 
 ## Canonical commands
 
@@ -54,7 +49,7 @@ runs them nor is made wrong by them going stale.
 agy -p "<prompt>" --model gemini-4-carbon-low --output-format json
 agy --model gemini-4-carbon-low --output-format json < prompt.txt
 # resume by id is --conversation; -c is --continue and takes no value
-agy --conversation "<uuid>" -p "<followup>" --output-format json
+agy --conversation "<uuid>" -p "<followup>" --model gemini-4-carbon-low --output-format json
 
 # many turns down one pipe: no -p, and both formats must be stream-json
 echo '{"event":"user","message":{"role":"user","content":"<prompt>"}}' \
@@ -118,29 +113,18 @@ mode is rejected outright.
 
 ## Models and effort
 
-Effort is either baked into the slug or given with `--effort low|medium|high|xhigh|max`, and the
+Effort is either baked into the slug or given with `--effort <level>` (check `agy --help` for
+current values; 1.6.4 help lists `none`, `low`, `medium`, `high`, `xhigh`, `max`), and the
 two do not combine: a base slug with `--effort` runs, while a suffixed slug with a different
 effort exits 1 with `.error` naming the conflict (measured on 1.5.13). A bad effort value is
 refused the same way, listing the valid ones.
 
-```
-gemini-4-neon-{low,medium,high,xhigh}
-gemini-4-carbon-{low,medium,high}
-gemini-helium-{low,medium,high,xhigh}
-gemini-4-hydrogen-{low,medium,high,xhigh}
-gemini-pro-orchestrator-neon
-gemini-pro-orchestrator
-claude-opus-5-5-{low,medium,high}
-claude-sonnet-5-5-{low,medium,high}
-```
-
-**That is the whole catalogue listed by `agy models` on 2026-12-26, agy 1.6.4.**
-`gemini-4-carbon-low` was executed across the probes below (exit 0 on stdin+`-p` discard,
-plain stdin, bad stream-json event, denied-tool `SUCCESS` and envelope read; exit 2 on the
-three argv-error probes); the other listed slugs were not invoked in this pass.
-`gemini-3.8-flash-*`, `claude-*-4-6` and `gpt-oss-120b-medium` are absent from the catalogue;
-confirmed rejected by invocation: `gemini-3.8-flash-low` and control `no-such-model-9x` each
-exited 1 with `status: "ERROR"` and `.error` listing the models above.
+The current `agy models` catalogue lives in `models.md` (read 2026-12-26 on agy 1.6.4).
+`gemini-4-carbon-low` was executed across the probes in `verify.md` and below (exit 0 on
+stdin+`-p` discard, plain stdin, `--conversation` resume, bad stream-json event, denied-tool
+`SUCCESS`, and envelope read; exit 2 on the three argv-error probes); the other listed slugs
+were not invoked in this pass. `gemini-3.8-flash-low` and control `no-such-model-9x` each
+exited 1 with `status: "ERROR"` and `.error` listing the models served.
 
 Listings agreeing is not stability. On 2026-08-31, agy 1.1.22, the 3.5 family was present in
 three of twelve consecutive listings and absent from the other nine, and `--model` tracked the
@@ -166,25 +150,16 @@ benchmarked here.
 
 ## Verifying this file
 
+The core one-shot probes (stdin+`-p` discard, plain stdin, `--conversation` resume, denied-tool
+`SUCCESS`, bogus-model `.error` control, and JSON envelope keys) live in `verify.md`. Run the
+extended argv-error and `stream-json` probes below alongside them on every pass:
+
 ```sh
 agy update && agy --version    # self-updates on its own schedule; stamp after, not before
 agy models                     # slugs, live — and see the stability note above
 ```
 
 ```sh
-# is a piped prompt still dropped when -p supplies one too? (the surviving silent one)
-echo "The secret word is LARCH." \
-  | agy -p "What secret word came in on stdin? If none did, reply exactly NOSTDIN." \
-        --model gemini-4-carbon-low --output-format json
-# expected: exit 0, status SUCCESS, response NOSTDIN — stdin dropped, stderr silent
-
-# does a plain-text prompt on stdin still work with no -p at all?
-echo "Reply with exactly: PLAIN_STDIN_OK" \
-  | agy --model gemini-4-carbon-low --output-format json
-# expected: exit 0, status SUCCESS, response "PLAIN_STDIN_OK\n" — the pipe implies print mode.
-# This one checks the Quick reference stdin cell, which has now been wrong twice with no
-# canonical command exercising it. If it fails, that cell is what needs the edit.
-
 # are the three argv mistakes still LOUD? Each must exit 2 with stdout empty and a
 # diagnostic on stderr. The first two name the offending token; the third reports the mode
 # conflict and has no token to name, so do not assert one. Any of them answering instead, or
@@ -201,29 +176,4 @@ echo '{"event":"userr","message":{"role":"user","content":"say OK"}}' \
   | agy --input-format stream-json --output-format stream-json --model gemini-4-carbon-low
 # expected: exit 0, stdout carries the init event only, warning on stderr
 # and with --output-format json instead: refused outright, before any turn runs
-
-# does a denied tool still come back looking like a success? (the second silent one)
-agy -p "Run the shell command: echo TOOLRAN. Then reply with its output." \
-  --model gemini-4-carbon-low --output-format json
-# expected: exit 0, status SUCCESS, response "", NO .error key, .denied_actions naming
-# "command" (display_name "Bash" on 1.5.13 and 1.6.4; was "RunCommand" on 1.4.2), and on stderr
-# "agy: no output produced — a tool required the \"command\" permission…" (was "jetski:" on 1.5.13). In stream-json
-# the status was sometimes CANCELED on 1.1.22 — sample it more than once before concluding
-# either value is fixed. If .error comes back, or the exit code is 1, the envelope has gone
-# loud and the trap above can go; if .denied_actions disappears, the success column of the
-# output table loses its third check.
-# Control: add --dangerously-skip-permissions and it must return SUCCESS with the tool output,
-# in either flag position.
-
-# control for the above — does .error still appear on a genuine failure?
-agy -p "say OK" --model no-such-model-9x --output-format json
-# expected: exit 1, status ERROR, .error naming the rejected slug, envelope on stdout,
-# the same message on stderr. This is what a real agy failure looks like; the permission probe above is
-# what makes "no .error" unusable as a success signal.
-```
-
-```sh
-# the output envelope, to re-derive the field list above
-agy -p hi --model gemini-4-carbon-low --output-format json \
-  | python3 -c "import json,sys; print(sorted(json.load(sys.stdin)))"
 ```

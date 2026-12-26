@@ -1,7 +1,7 @@
 # grok — additional support
 
-> **Opt-in, like `opencode.md`.** `../SKILL.md` documents Claude Code and Codex. Open this file
-> when a caller has named grok, and nothing in the guide assumes any of it.
+> **Opt-in, like `opencode.md`.** `../SKILL.md` documents Claude Code, Codex, and agy. Open
+> this file when a caller has named grok, and nothing in the guide assumes any of it.
 >
 > Why it is here: a grok.com session, or `XAI_API_KEY` when no session is stored, is a quota
 > the Claude and Codex windows do not share.

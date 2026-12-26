@@ -1,7 +1,8 @@
 # Devin — additional support
 
-> **Opt-in, like `opencode.md`.** `../SKILL.md` documents Claude Code and Codex. Open this file
-> when a caller has named Devin or the Devin CLI; nothing in the guide assumes any of it.
+> **Opt-in, like `opencode.md`.** `../SKILL.md` documents Claude Code, Codex, and agy. Open
+> this file when a caller has named Devin or the Devin CLI; nothing in the guide assumes any of
+> it.
 >
 > Why it is here: Cognition's Devin CLI (`devin`) runs Cognition's own SWE-2 models —
 > post-trained from Kimi K3 per the vendor — on a Devin account, a quota and a model lineage
@@ -175,8 +176,8 @@ were read 2026-11-15. Neither contained a clause about scripts, bots, or one age
 CLI as a subprocess. Clauses that do exist make the account holder responsible for all
 Services actions on their behalf, forbid sharing an account or credentials, require adherence
 to the plan's usage limits, forbid resale, and require human oversight before irreversible
-production actions. Unlike `agy.md`, nothing found puts a driver out of scope. Terms change;
-re-read before relying on this judgment.
+production actions. Nothing found puts a driver out of scope. Terms change; re-read before
+relying on this judgment.
 
 ToS §3.3.1 permits model training on customer data by default. A paid plan may opt out;
 opting out also enables zero data retention with Cognition's model providers. The Free plan

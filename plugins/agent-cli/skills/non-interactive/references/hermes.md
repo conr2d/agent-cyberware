@@ -1,7 +1,7 @@
 # hermes — additional support, and it has to be confined
 
-> **Opt-in, like `opencode.md`.** `../SKILL.md` documents Claude Code and Codex. Open this file
-> when a caller has named hermes, and nothing in the guide assumes any of it.
+> **Opt-in, like `opencode.md`.** `../SKILL.md` documents Claude Code, Codex, and agy. Open
+> this file when a caller has named hermes, and nothing in the guide assumes any of it.
 >
 > Why it is here: hermes is local and its quota is whatever provider you point it at, so it
 > survives a Claude or Codex subscription window the other lanes do not. That is the same reason

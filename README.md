@@ -9,7 +9,7 @@ Nothing here is clever, and everything that can be measured was run rather than 
 
 | plugin | skill | what it is for |
 |---|---|---|
-| `agent-cli` | `non-interactive` | Driving Claude Code or Codex from a script, CI job or another agent without the failures that do not look like failures. opencode, hermes, grok and agy are opt-in references, opened only when you name them. |
+| `agent-cli` | `non-interactive` | Driving Claude Code, Codex or Antigravity (`agy`) from a script, CI job or another agent without the failures that do not look like failures. opencode, hermes, grok, Devin and Pi are opt-in references, opened only when you name them. |
 | `agent-workflow` | `cross-model` | Separating the spec, the authoring and the review into different contexts — on different models where you can — so one model's blind spots do not pass every stage. |
 | `agent-skill` | `tiered` | The periodic pass that keeps a skill thin: every passage in the tier its readers pay for. |
 
