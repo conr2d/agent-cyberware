@@ -7,18 +7,19 @@
 > post-trained from Kimi K3 per the vendor — on a Devin account, a quota and a model lineage
 > the Claude, Codex and DeepSeek-backed opencode lanes do not share.
 
-**Everything below was executed unless marked otherwise. Last verified: 2026-11-16** —
-devin 3000.12.57 (`devin --version` prints `devin 3000.12.57 (<build>)`), Free plan on
-2026-11-15 with `swe-2-flash-medium`; Pro plan on 2026-11-15/16 with `swe-2-flash-medium`,
-`swe-2-medium` and `swe-2-high`, all runs inside the same srt 0.0.81 lane; see below.
-The update check was not run: `devin update` exists but was not exercised. The probes are at
-the end of this file, not in `verify.md`.
+**Everything below was executed unless marked otherwise. Last verified: 2026-12-26** —
+devin 3000.18.13 (`devin --version` prints `devin 3000.18.13 (<build>)`), Pro plan with
+`swe-2-flash-medium` (bare probes: trust refusal, stdin, unknown model, `auto`/`accept-edits`,
+resume/export, multi-segment stdout, `AGENTS.md`). First written 2026-11-15/16 on 3000.12.57
+(Free and Pro plans, inside srt 0.0.81); the srt lane and author benchmark sections keep those
+dates. The update check was not run: `devin update` exists but was not exercised. The probes
+are at the end of this file, not in `verify.md`.
 
 ## Quick reference
 
 | | Prompt | Stdin | JSON out | Resume | Auth |
 |---|---|---|---|---|---|
-| **Devin** | `-p "<prompt>"`, `-p -- <prompt>`, or `-p --prompt-file <path>` | a pipe beside `-p` is **discarded**, see traps; `-p` without a prompt exits 1 | **none on stdout**; `--export <path>` writes a JSON transcript | `-r <name>` or `-c` (most recent) | `devin auth login` (interactive, once), stored in `~/.local/share/devin/credentials.toml` |
+| **Devin** | `-p "<prompt>"`, `-p -- <prompt>`, `-p --prompt-file <path>`, or `-p` with stdin | stdin alone with `-p` works (since 3000.18.13); a pipe beside `-p "<prompt>"` is **discarded**, see traps | **none on stdout**; `--export <path>` writes a JSON transcript | `-r <name>` or `-c` (most recent) | `devin auth login` (interactive, once), stored in `~/.local/share/devin/credentials.toml` |
 
 ## Canonical commands
 
@@ -42,9 +43,10 @@ directory hits it.
 `devin models` prints the families, ids and per-token prices the account can see; read
 the listing rather than a copied list. On the Free plan on 2026-11-15 only `swe-2-flash-*`
 ran. `swe-2-medium` exited 1, stdout empty, stderr `Error: Upgrade to Pro to access this model`.
-On Pro on 2026-11-15/16, the listing marked SWE-2 (`swe-2-medium`, `swe-2-high`, `swe-2-max`)
-and SWE-2 Flash (`swe-2-flash-medium/high/max`) `Free`, and listed `*-lightning` SWE-2 variants
-and third-party models with per-token prices; `swe-2-medium` and `swe-2-high` ran. Whether
+On Pro on 2026-12-26, `devin models` marked SWE-2.1 (`swe-2-1-*`), SWE-2 (`swe-2-medium`,
+`swe-2-high`, `swe-2-max`) and SWE-2 Flash (`swe-2-flash-medium/high/max`) `Free`, and listed
+`*-priority` / `*-lightning` variants and third-party models with per-token prices; on
+2026-11-15/16 `swe-2-medium` and `swe-2-high` ran. Whether
 `Free`-marked use draws on the plan's quota is not published and was not measured. An unknown
 id exits 1, stderr `Error: Unknown model: '<id>'` followed by the available families.
 
@@ -95,8 +97,8 @@ last agent step rather than dumping it.
 
 ## Traps — none of these look like failures to a driver
 
-**A piped prompt beside `-p` is discarded, and the run exits 0.** Reached by porting a Claude
-or Codex driver, both of which take prompts on stdin:
+**A piped prompt beside an inline `-p "<prompt>"` is discarded, and the run exits 0.** Reached
+by porting a driver that sends both stdin and a prompt argument:
 
 ```
 echo "The secret word is LARCH." | devin -p --respect-workspace-trust false -- \
@@ -104,9 +106,10 @@ echo "The secret word is LARCH." | devin -p --respect-workspace-trust false -- \
 → exit 0 · stdout NOSTDIN
 ```
 
-A driver believing stdin supplied context gets an answer without it. With a pipe and `-p`
-but no prompt, the failure is loud: exit 1, stdout empty, usage on stderr. The non-interactive
-prompt sources are `-p <prompt>`, `-p -- <prompt>` and `-p --prompt-file <path>`.
+A driver believing stdin supplied context alongside `-p "<prompt>"` gets an answer without it.
+With a pipe and `-p` and **no** prompt argument, 3000.18.13 (2026-12-26) now reads stdin and
+exits 0 (`STDIN_OK`), whereas 3000.12.57 exited 1 with usage on stderr. Send the whole prompt
+one way: `-p <prompt>`, `-p -- <prompt>`, `-p --prompt-file <path>`, or `-p` with stdin alone.
 
 **A tool the mode does not allow is rejected, and the run still exits 0.** Default `auto`
 mode allows read-only tools only. Asked to replace a file:
@@ -123,16 +126,17 @@ mode was still rejected with the same warning, exit 0. With `--permission-mode d
 `touch` created the file, exit 0. **Read from `--help` only:** `smart` uses a fast model to
 judge safety; that mode was not measured.
 
-**stdout joins every text segment of the turn with no separator.** A run said `Starting.`,
-ran a command, said `Listing done.`, ran another, then replied `FINAL: EDITED`:
+**stdout emits every text segment of the turn, not just the final answer.** A run said
+`Starting.`, ran a command, said `Listing done.`, ran another, then replied `FINAL: EDITED`:
 
 ```
-→ exit 0 · stdout exactly Starting.Listing done.FINAL: EDITED\n
+→ exit 0 · stdout on 3000.18.13: Starting.\n\nListing done.\n\nFINAL: EDITED\n
 ```
 
-Verified byte by byte. A driver asking for exactly a fixed number of lines gets narration
-fused onto the first. Take the final message from the export's last agent step, or ask the
-run to write a report file and assert on that file.
+Verified byte by byte. On 3000.12.57 segments were joined with no separator at all
+(`Starting.Listing done.FINAL: EDITED\n`); 3000.18.13 separates them with `\n\n`, but
+intermediate narration still lands on stdout. Take the final message from the export's last
+agent step, or ask the run to write a report file and assert on that file.
 
 **`dangerous` means every tool, shell included, with no further confirm.** The shell probe
 created its file at exit 0; stdout is still assistant text, not a tool-success field. A caller
@@ -285,10 +289,13 @@ asked for over the one its own data supported. One run each, not a ranking.
 
 Run these only when this file is being checked. They cost turns on the account. Use
 throwaway synthetic content. `<work>` is a fresh directory that `devin` has never been opened
-in interactively — the trust refusal is what the first probe asserts. Run the following inside
-the lane, starting in `<work>`. The recorded executed outcomes above are the 2026-11-15/16
-measurements. The AGENTS.md probe below must run before any other `AGENTS.md` lands in
-`<work>`. Its resume probe needs a plan where `swe-2-high` runs and the same home.
+in interactively — the trust refusal is what the first probe asserts. The 2026-12-26 bare-shell
+probes on 3000.18.13 verified trust refusal, stdin-only and stdin-beside-`-p`, unknown model,
+`auto`/`accept-edits`, single-model resume/export, `\n\n`-separated multi-segment stdout and
+`AGENTS.md` injection; the srt lane, shell rejection under `accept-edits`, and cross-model
+resume (`swe-2-high`) keep their 2026-11-15/16 measurements on 3000.12.57. The AGENTS.md probe
+below must run before any other `AGENTS.md` lands in `<work>`. Its resume probe needs a plan
+where `swe-2-high` runs and the same home.
 
 ```sh
 devin --version
@@ -300,8 +307,8 @@ echo "The secret word is LARCH." | devin -p --model swe-2-flash-medium \
   --respect-workspace-trust false -- \
   "What secret word came in on stdin? If none did, reply exactly NOSTDIN"
 # expected: exit 0, stdout NOSTDIN
-echo "Reply OK" | devin -p --respect-workspace-trust false
-# expected: exit 1, stdout empty, usage on stderr
+echo "Reply with exactly: STDIN_OK" | devin -p --model swe-2-flash-medium --respect-workspace-trust false
+# expected since 3000.18.13: exit 0, stdout STDIN_OK (3000.12.57 exited 1 with usage on stderr)
 
 devin -p --model no-such-model-9x --respect-workspace-trust false -- "Reply OK"
 # expected: exit 1, unknown-model error on stderr
@@ -337,8 +344,8 @@ devin -p --model swe-2-flash-medium --permission-mode dangerous \
   --respect-workspace-trust false --export "$PWD/joined.json" -- \
   "First say 'Starting.' Then run: ls. Then say 'Listing done.' Then run: cat target.txt. Finally reply with exactly the line FINAL: <contents of target.txt>" \
   > joined.txt
-# expected: exit 0, bytes exactly Starting.Listing done.FINAL: EDITED followed by newline
-python3 -c 'from pathlib import Path; assert Path("joined.txt").read_bytes() == b"Starting.Listing done.FINAL: EDITED\n"'
+# expected since 3000.18.13: exit 0, segments separated by \n\n (3000.12.57 had no separator)
+python3 -c 'from pathlib import Path; assert Path("joined.txt").read_bytes() == b"Starting.\n\nListing done.\n\nFINAL: EDITED\n"'
 # Final answer alone: last agent step from the export, not joined stdout.
 python3 -c 'import json; d=json.load(open("joined.json")); print([s for s in d["steps"] if s["source"] == "agent"][-1]["message"])'
 ```

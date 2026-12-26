@@ -56,5 +56,6 @@ check that the driver rejects this result.
 one run emitted literal `<tool_call>` text with `stopReason: "stop"`. The event stream
 contained no tool execution. Validate the answer before recording a review as complete.
 
-Last verified 2026-12-07. Record the CLI versions with `pi --version` and `strata --version`. See
+Last verified 2026-12-26 (smoke-checked on Pi 1.12.0 and Strata 0.2.28). Record the CLI versions
+with `pi --version` and `strata --version`. See
 [the Pi measurement in the history](history.md#2026-12-07--pi-can-exit-zero-without-a-review).

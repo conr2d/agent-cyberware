@@ -14,7 +14,11 @@ does not share a limit with anything else.
 bubblewrap 0.12.0; **probes re-run 2026-11-10 on 2.2.6**, with two results changed: the
 second-home `run` and `step_finish`, both noted where they are described. **On 2026-11-24, on
 2.3.2, the permission block, the provider-block shapes and the permission probes in *Verifying
-this file* were re-run**; nothing else in this file was re-verified there. Everything below was executed unless it says otherwise. **2.0 is a different
+this file* were re-run**; **on 2026-12-26, on 2.6.7, the surface, open-stdin, `step_finish`,
+loud-failure, `debug agents` ruleset and bare throwaway-home `auth list --standalone` probes
+were re-run** (the listing now shows stored providers again; keyed runs under srt were not
+re-tested). Nothing else in this file was re-verified there. Everything below was executed
+unless it says otherwise. **2.0 is a different
 program from the 1.18 this file was first written against**: `run` now goes through a resident
 background server, three flags are gone, three traps are new or newly found, and the pre-turn
 failures that used to name nothing now name what was wrong. Other providers and models are
@@ -446,20 +450,15 @@ config above. **Read from that comment, not measured.**
    none after the run. Tell the author in the spec that they belong to the lane: not stray
    files to delete, stage or report. (Staging fails in this lane anyway, on `denyWrite` for
    `.git`.)
-7. **A throwaway home holding only the `auth.json` symlink has no credentials on
-   2.2.5/2.2.6.** Measured on the dates and setup in *Routing through OpenRouter*:
-   `opencode auth list` inside printed `No authenticated integrations`. Without routing config,
-   the run exited 1 with `provider.no-route`,
-   `Model unavailable: openrouter/deepseek/deepseek-v4.1-flash-1017`; with the config above it
-   exited 1 with `provider.auth`, OpenRouter 401 `No cookie auth credentials found`.
-   **This reproduces outside srt**: on 2.2.6 the same home and symlink with
-   `opencode auth list --standalone` and no sandbox also printed `No authenticated integrations`,
-   while the real home listed the OpenRouter key as stored. This is a throwaway-home trap that
-   srt makes common, not an srt failure. Where opencode now keeps credentials was not established.
-   Without `--standalone`, `opencode auth list` in a second home exits 1 on the managed-service
-   port collision; on 2.2.6 `run` there no longer does, see *The background server*. The earlier lane measurements used only
-   `opencode/…-free` models, which need no key, so did not expose this. Pass the key through the
-   provider's environment variable as above; that run exited 0 and wrote `EDITED`.
+7. **A throwaway home holding only the `auth.json` symlink had no credentials on
+   2.2.5/2.2.6; on 2.6.7 (2026-12-26) `auth list --standalone` lists stored providers again,
+   but keyed execution under srt with only the symlink has not been re-tested.** On 2.2.5/2.2.6,
+   `opencode auth list --standalone` in a throwaway home with only the symlink printed
+   `No authenticated integrations`, and keyed runs failed (`provider.no-route` or OpenRouter
+   401 `No cookie auth credentials found`) unless the provider's environment variable (e.g.
+   `OPENROUTER_API_KEY`) was passed. Until a keyed srt run using only the symlink (and a
+   no-symlink control) is verified, keep passing the provider's environment variable for keyed
+   runs in the confined lane.
 8. **A caller `TMPDIR` that `denyRead` covers cuts the network.** srt's source places its
    proxy sockets under the calling process's temporary directory (`claude-http-*.sock`); that
    was read, not measured. Measured 2026-11-10 on srt 0.0.81 with `denyRead` on `~` and
@@ -679,8 +678,8 @@ H=$(mktemp -d); mkdir -p "$H/.local/share/opencode"
 ln -s "$HOME/.local/share/opencode/auth.json" "$H/.local/share/opencode/auth.json"
 # Exclude the environment handoff so only the symlink is tested.
 env -u OPENROUTER_API_KEY HOME="$H" opencode auth list --standalone
-# expected on 2.2.6: No authenticated integrations
-# If it lists the stored provider, the throwaway-home credential trap is retired.
+# observed on 2.6.7 (2026-12-26): lists stored providers (was `No authenticated integrations`
+# on 2.2.6). This checks discovery only; also test a keyed srt run before dropping env handoff.
 rm -rf "${H:?}"   # removes the symlink, not the auth.json it points at
 
 # the confined lane — ASSERT ON THE FILES

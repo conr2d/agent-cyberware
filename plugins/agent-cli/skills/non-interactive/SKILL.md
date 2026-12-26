@@ -8,7 +8,7 @@ user-invocable: true
 
 The minimum you need to drive Claude Code or Codex from a subprocess without getting
 it wrong. Everything here was executed, not read off `--help`.
-**Last verified: 2026-11-18** (Claude Code 2.1.327, Codex 0.170.0).
+**Last verified: 2026-12-26** (Claude Code 2.1.358, Codex 0.180.0).
 
 When the CLI disagrees with this file, the CLI is right — see `references/verify.md`.
 
@@ -30,7 +30,7 @@ claude --resume "<sessionId>"    -p --output-format json --model sonnet < follow
 # Codex — --skip-git-repo-check is required outside a git repo. Resume is a subcommand,
 # not a flag, and -p inside exec means --profile.
 codex exec - --model gpt-6.2-sol --json --skip-git-repo-check --strict-config \
-  -c approval_policy=never -c model_reasoning_effort=medium -o out.txt < prompt.txt
+  -c approval_policy=never --effort medium -o out.txt < prompt.txt
 codex exec resume "<threadId>" - --json --skip-git-repo-check --strict-config < followup.txt
 ```
 
@@ -53,10 +53,10 @@ model actually ran must capture Codex's stderr.
 
 ## Traps — none of these look like failures to a driver
 
-**Codex ignores an unknown `-c` key instead of failing.** The effort key is
-`model_reasoning_effort`, *not* `reasoning_effort` — the latter is accepted at the command
-line, silently dropped, and the run proceeds at default effort. **Pass `--strict-config` in
-every driver**; it turns a typo'd or renamed key into an exit-1 error:
+**Codex ignores an unknown `-c` key instead of failing.** A typo'd or renamed key (such as
+`reasoning_effort` instead of `model_reasoning_effort`) is accepted at the command line,
+silently dropped, and the run proceeds at default. **Pass `--strict-config` in every driver**;
+it turns an unknown key into an exit-1 error:
 
 ```
 $ codex exec - --strict-config -c reasoning_effort=low
