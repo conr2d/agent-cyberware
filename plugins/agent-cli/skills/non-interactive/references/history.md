@@ -354,3 +354,46 @@ assistant `message_end`, `stopReason: "error"`, and empty stdout answer text and
 The successful authenticated retry used Pi's dollar-prefixed environment interpolation.
 `strata connect pi` printed the provider template. Pi's JSON documentation supplies
 the distinction between `agent_end` and `agent_settled`. The recorded runs emitted both.
+
+
+### 2026-12-26 — Codex `--effort` and `gpt-6.3-astra`; opt-in CLI refresh
+
+Standard pass on Claude Code 2.1.358 and codex-cli 0.180.0 (updated before probes), plus
+opt-in probes on opencode 2.6.7, devin 3000.18.13, agy 1.6.4 and Pi 1.12.0 / Strata 0.2.28.
+
+Executed on Claude and Codex:
+- Claude aliases `haiku`, `sonnet`, `opus`, `fable` all still resolved to `claude-*-5-5` /
+  `claude-fable-5-2`, while explicit `claude-opus-5-6` and `claude-sonnet-5-6` are live and
+  returned `OK` (`claude-haiku-5-6` returned `is_error: true`). Pinned `--session-id` resume
+  round-trip (`LARCH`), JSON envelope keys and `fast_mode_state:"off"` all held.
+- Codex 0.180.0 added `--effort <level>` and emits a stderr deprecation warning for
+  `-c model_reasoning_effort=`; `SKILL.md`’s canonical command moved to `--effort medium`
+  (executed: exit 0, `turn.completed`, `out.txt`=`OK`, empty stderr; separate plain `exec` with
+  `--effort low` confirmed `reasoning effort: low` on stderr). `--strict-config` still rejects
+  unknown `-c` keys and untrusted-directory refusal still holds (exit 1, empty stdout).
+- Codex cache refreshed: `gpt-6.3-astra` arrived at priority 1 with a new `persistent` effort
+  level; `gpt-6-chat-thinking` left the cache and exited 1 on ChatGPT sign-in (metadata warning
+  and 400). Non-astra slugs (`gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-reserve`,
+  `gpt-6-sol`, `gpt-6-luna`) exited 0 with no warning; no astra was invoked.
+
+Executed on opt-in CLIs:
+- `opencode.md` (2.6.7): surface, open-stdin hang, `step_finish` (6/6), loud failures and
+  `debug agents` ruleset held. Bare `opencode auth list --standalone` in a symlink-only
+  throwaway home now lists stored API keys again; keyed srt runs were not re-tested, so trap 7
+  keeps its env-handoff guidance.
+- `devin.md` (3000.18.13): untrusted-workspace refusal, stdin-beside-`-p` discard, unknown
+  model, `auto`/`accept-edits`, resume/export and `AGENTS.md` injection held. Two changes:
+  `-p` with stdin alone now works (exit 0, `STDIN_OK`), and multi-segment stdout now separates
+  segments with `\n\n` instead of concatenating without a separator. `SWE-2.1` (`swe-2-1-*`)
+  is now listed `Free` in `devin models`.
+- `agy.md` (1.6.4, plain shell): `gemini-3.8-flash-*` and `claude-*-4-6` are gone, replaced by
+  Gemini 4 (`neon`/`carbon`/`hydrogen`), `gemini-helium`, orchestrator and Claude 5.5 slugs.
+  Probes on `gemini-4-carbon-low` confirmed stdin-beside-`-p` discard, plain stdin, loud exit-2
+  argv errors, silent bad stream-json event and silent denied-tool `SUCCESS` (stderr prefix
+  changed from `jetski:` to `agy:`).
+- `pi.md` (Pi 1.12.0, Strata 0.2.28): smoke check against served model exited 0 with
+  `agent_settled` (`aborted: false`) and `stopReason: "stop"`.
+- `grok.md` (1.0.116, Free grok.com session): `grok models` now prints `You are logged in with
+  grok.com.` and lists `grok-4.7 (default)` (`modelUsage` also reports `grok-4.7`). All traps
+  held (stdin discard, relative `--prompt-file` vs `--cwd`, same-dir vs other-dir
+  `--session-id`, loud unknown model, and cancelled write under `--permission-mode default`).

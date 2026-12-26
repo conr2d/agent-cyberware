@@ -30,8 +30,9 @@ third-party client; the second is not, and it is sufficient on its own. Auth clo
 escape: agy is **OAuth only**, so there is no API-key path that would make the account something
 other than a subscription being used by a foreign product.
 
-**Everything below was executed, not read off `--help`. Last verified: 2026-11-20** (agy 1.5.13,
-from a plain shell with no outer sandbox; first written on 1.1.16). **Run these probes outside
+**Everything below was executed unless marked otherwise, not read off `--help`. Last verified:
+2026-12-26** (agy 1.6.4, from a plain shell with no outer sandbox; probes executed on
+`gemini-4-carbon-low`, full catalogue read from `agy models`; first written on 1.1.16). **Run these probes outside
 any outer sandbox.** On 2026-11-20 a first run under srt saw the denied-tool probe return no
 `.denied_actions` and a tool failure explained in `.response`, while the plain-shell run showed
 the trap as documented. That agy's own sandbox failing to nest under srt is the cause is
@@ -50,14 +51,14 @@ runs them nor is made wrong by them going stale.
 ```bash
 # either give the prompt inline with -p, or send it on stdin with no -p at all.
 # -p wins when both are present, and the stdin side is then dropped without a word.
-agy -p "<prompt>" --model gemini-3.8-flash-low --output-format json
-agy --model gemini-3.8-flash-low --output-format json < prompt.txt
+agy -p "<prompt>" --model gemini-4-carbon-low --output-format json
+agy --model gemini-4-carbon-low --output-format json < prompt.txt
 # resume by id is --conversation; -c is --continue and takes no value
 agy --conversation "<uuid>" -p "<followup>" --output-format json
 
 # many turns down one pipe: no -p, and both formats must be stream-json
 echo '{"event":"user","message":{"role":"user","content":"<prompt>"}}' \
-  | agy --input-format stream-json --output-format stream-json --model gemini-3.8-flash-low
+  | agy --input-format stream-json --output-format stream-json --model gemini-4-carbon-low
 ```
 
 **Long prompts go over stdin**, in the plain-text form with no `-p`. A single argv string is
@@ -118,21 +119,28 @@ mode is rejected outright.
 ## Models and effort
 
 Effort is either baked into the slug or given with `--effort low|medium|high|xhigh|max`, and the
-two do not combine: `--model gemini-3.8-flash --effort high` runs, while a suffixed slug with a
-different effort (`gemini-3.8-flash-low --effort high`) exits 1 with `.error` naming the conflict.
-A bad effort value is refused the same way, listing the valid ones.
+two do not combine: a base slug with `--effort` runs, while a suffixed slug with a different
+effort exits 1 with `.error` naming the conflict (measured on 1.5.13). A bad effort value is
+refused the same way, listing the valid ones.
 
 ```
-gemini-3.8-flash-{low,medium,high}      ← current default family
-claude-sonnet-4-6
-claude-opus-4-6-thinking
-gpt-oss-120b-medium
+gemini-4-neon-{low,medium,high,xhigh}
+gemini-4-carbon-{low,medium,high}
+gemini-helium-{low,medium,high,xhigh}
+gemini-4-hydrogen-{low,medium,high,xhigh}
+gemini-pro-orchestrator-neon
+gemini-pro-orchestrator
+claude-opus-5-5-{low,medium,high}
+claude-sonnet-5-5-{low,medium,high}
 ```
 
-**That is the whole catalogue on 2026-11-20, agy 1.5.13.** All six slugs were invoked, and
-all exited 0. The 3.7, 3.6 and 3.5 flash families and both `gemini-3.1-pro` rows remain gone.
-An unlisted or unsupported slug exits 1 with `status: "ERROR"` and `.error` printing the list
-agy will serve.
+**That is the whole catalogue listed by `agy models` on 2026-12-26, agy 1.6.4.**
+`gemini-4-carbon-low` was executed across the probes below (exit 0 on stdin+`-p` discard,
+plain stdin, bad stream-json event, denied-tool `SUCCESS` and envelope read; exit 2 on the
+three argv-error probes); the other listed slugs were not invoked in this pass.
+`gemini-3.8-flash-*`, `claude-*-4-6` and `gpt-oss-120b-medium` are absent from the catalogue;
+confirmed rejected by invocation: `gemini-3.8-flash-low` and control `no-such-model-9x` each
+exited 1 with `status: "ERROR"` and `.error` listing the models above.
 
 Listings agreeing is not stability. On 2026-08-31, agy 1.1.22, the 3.5 family was present in
 three of twelve consecutive listings and absent from the other nine, and `--model` tracked the
@@ -152,10 +160,9 @@ updates itself without being asked, so the version you tested against is not nec
 one that runs. It self-updated mid-pass on both 2026-08-22 and 2026-08-27.
 
 **Where agy sits on the fast / default / strong ladder**, for a caller routing by complexity
-hint the way `models.md` describes for the other two: `gemini-3.8-flash-low` is fast,
-`gemini-3.8-flash-high` default. No Gemini pro row is served on 1.5.13, so the strong rung that
-was `gemini-3.1-pro-high` is unfilled; whether `claude-opus-4-6-thinking` should take it has not
-been established here.
+hint the way `models.md` describes for the other two: the Gemini 4 / Helium / Hydrogen slugs
+above replaced `gemini-3.8-flash-*` on 1.6.4, and their rung mapping has not yet been
+benchmarked here.
 
 ## Verifying this file
 
@@ -168,12 +175,12 @@ agy models                     # slugs, live — and see the stability note abov
 # is a piped prompt still dropped when -p supplies one too? (the surviving silent one)
 echo "The secret word is LARCH." \
   | agy -p "What secret word came in on stdin? If none did, reply exactly NOSTDIN." \
-        --model gemini-3.8-flash-low --output-format json
+        --model gemini-4-carbon-low --output-format json
 # expected: exit 0, status SUCCESS, response NOSTDIN — stdin dropped, stderr silent
 
 # does a plain-text prompt on stdin still work with no -p at all?
 echo "Reply with exactly: PLAIN_STDIN_OK" \
-  | agy --model gemini-3.8-flash-low --output-format json
+  | agy --model gemini-4-carbon-low --output-format json
 # expected: exit 0, status SUCCESS, response "PLAIN_STDIN_OK\n" — the pipe implies print mode.
 # This one checks the Quick reference stdin cell, which has now been wrong twice with no
 # canonical command exercising it. If it fails, that cell is what needs the edit.
@@ -182,25 +189,25 @@ echo "Reply with exactly: PLAIN_STDIN_OK" \
 # diagnostic on stderr. The first two name the offending token; the third reports the mode
 # conflict and has no token to name, so do not assert one. Any of them answering instead, or
 # exiting 0, means it has gone silent again and the trap above is needed in full.
-echo hi | agy --print --model gemini-3.8-flash-low --output-format json          # -p ate --model
-agy -c "$(uuidgen)" -p "say OK" --model gemini-3.8-flash-low --output-format json </dev/null
+echo hi | agy --print --model gemini-4-carbon-low --output-format json          # -p ate --model
+agy -c "$(uuidgen)" -p "say OK" --model gemini-4-carbon-low --output-format json </dev/null
 echo '{"event":"user","message":{"role":"user","content":"say OK"}}' \
-  | agy -p "x" --input-format stream-json --output-format stream-json --model gemini-3.8-flash-low
+  | agy -p "x" --input-format stream-json --output-format stream-json --model gemini-4-carbon-low
 # Time the -c one against its own exit, not a pipeline's: it used to hang, and a `sleep`
 # feeding the pipe will report timeout 124 as though it still does.
 
 # does a bad event value still cost the turn quietly?
 echo '{"event":"userr","message":{"role":"user","content":"say OK"}}' \
-  | agy --input-format stream-json --output-format stream-json --model gemini-3.8-flash-low
+  | agy --input-format stream-json --output-format stream-json --model gemini-4-carbon-low
 # expected: exit 0, stdout carries the init event only, warning on stderr
 # and with --output-format json instead: refused outright, before any turn runs
 
 # does a denied tool still come back looking like a success? (the second silent one)
 agy -p "Run the shell command: echo TOOLRAN. Then reply with its output." \
-  --model gemini-3.8-flash-low --output-format json
+  --model gemini-4-carbon-low --output-format json
 # expected: exit 0, status SUCCESS, response "", NO .error key, .denied_actions naming
-# "command" (display_name "Bash" on 1.5.13; was "RunCommand" on 1.4.2), and on stderr
-# "jetski: no output produced — a tool required the \"command\" permission…". In stream-json
+# "command" (display_name "Bash" on 1.5.13 and 1.6.4; was "RunCommand" on 1.4.2), and on stderr
+# "agy: no output produced — a tool required the \"command\" permission…" (was "jetski:" on 1.5.13). In stream-json
 # the status was sometimes CANCELED on 1.1.22 — sample it more than once before concluding
 # either value is fixed. If .error comes back, or the exit code is 1, the envelope has gone
 # loud and the trap above can go; if .denied_actions disappears, the success column of the
@@ -217,6 +224,6 @@ agy -p "say OK" --model no-such-model-9x --output-format json
 
 ```sh
 # the output envelope, to re-derive the field list above
-agy -p hi --model gemini-3.8-flash-low --output-format json \
+agy -p hi --model gemini-4-carbon-low --output-format json \
   | python3 -c "import json,sys; print(sorted(json.load(sys.stdin)))"
 ```

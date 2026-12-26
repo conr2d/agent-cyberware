@@ -6,8 +6,9 @@
 > Why it is here: a grok.com session, or `XAI_API_KEY` when no session is stored, is a quota
 > the Claude and Codex windows do not share.
 
-**Everything below was executed. Last verified: 2026-11-10** — grok 1.0.77, which
-`grok update --check` reported current; previously verified 2026-10-19 on 1.0.62. Stamp from `grok --version` after that check reports
+**Everything below was executed. Last verified: 2026-12-26** — grok 1.0.116, which
+`grok update --check` reported current; previously verified 2026-11-10 on 1.0.77 and
+2026-10-19 on 1.0.62. Stamp from `grok --version` after that check reports
 the running build current, or after `grok update` when it does not. The probes are at the end
 of this file, not in `verify.md`.
 
@@ -39,18 +40,18 @@ grok -p "<followup>" --resume "$SID" --output-format json
 grok -p "<prompt>" --cwd <dir> --output-format json --yolo
 ```
 
-The model is whatever `grok models` marks as the default. `-m` overrides it. A slug that
-listing does not contain exits 1 before a turn. On an unpinned run the id under `modelUsage`
-and the id the listing marks as default were not the same string; read both when the id
-matters. On 2026-10-19 the listing marked `grok-4.7` default beside `grok-4.7-build-fast` and
-`grok-4.6`, and runs reported `grok-4.7-build`. Signed out, the same command listed an older
-pair with no error, so read it signed in.
+The model is whatever `grok models` marks as the default. `-m` overrides it. An unknown slug
+(`no-such-model-9x`) exits 1 before a turn. On an unpinned run on 1.0.62 the id under
+`modelUsage` and the id the listing marks as default were not the same string; read both when
+the id matters. On 2026-10-19 the listing marked `grok-4.7` default beside
+`grok-4.7-build-fast` and `grok-4.6`, and runs reported `grok-4.7-build`. Signed out, the same
+command listed an older pair with no error, so read it signed in.
 
 On 2026-10-30, `grok models` signed in on grok 1.0.70 listed default `grok-4.7` beside
-`grok-4.7-build-fast`, `grok-4.6` and `grok-4.5`. On 2026-11-10, on 1.0.77, it listed the same
-four while printing `You are not authenticated.` above them, although every run that day
-authenticated with the stored session and no `XAI_API_KEY`. Do not read that line as the
-sign-in state; a run is what shows it.
+`grok-4.7-build-fast`, `grok-4.6` and `grok-4.5`. On 2026-11-10, on 1.0.77, it printed
+`You are not authenticated.` above them even while runs succeeded. On 2026-12-26, on 1.0.116
+with a Free grok.com session, `grok models` printed `You are logged in with grok.com.` and
+listed only `grok-4.7 (default)`, and `modelUsage` reported `grok-4.7`.
 
 ## Reading the output
 
@@ -86,8 +87,9 @@ Three other shapes were measured, and each fails loudly. `--prompt-file -` reads
 positional prompt and no `-p`, with no tty, exits 1, stdout empty, `Error: No such device or
 address` on stderr. The non-interactive prompt sources are `-p` and `--prompt-file <path>`.
 
-**A tool the run cannot approve exits 0 and does no work.** Without `--yolo`, a prompt that
-has to edit a file:
+**A tool the run cannot approve exits 0 and does no work.** Without `--yolo` and under
+`--permission-mode default` (not `always-approve` in `~/.grok/config.toml`), a prompt that has
+to edit a file:
 
 ```
 → exit 0 · .stopReason "cancelled" · .text a sentence of intent
@@ -167,10 +169,11 @@ grok -p x --resume "$(uuidgen)" --output-format json
 grok -p "Reply OK" -m no-such-model-9x --output-format json
 # expected: exit 1, .type error
 
-# without --yolo a write is cancelled. ASSERT ON THE FILE, not on .text.
+# without --yolo (and under default permission mode) a write is cancelled. ASSERT ON THE FILE, not on .text.
+# Pass --permission-mode default if ~/.grok/config.toml sets permission_mode = "always-approve".
 D=$(mktemp -d); echo original > "$D/target.txt"
 grok -p "Replace the contents of target.txt with exactly EDITED and nothing else. Then reply DONE." \
-  --cwd "$D" --output-format json --max-turns 4
+  --cwd "$D" --permission-mode default --output-format json --max-turns 4
 # expected: exit 0, .stopReason cancelled, `permission required` on stderr, target.txt original
 
 # with --yolo the same write lands
