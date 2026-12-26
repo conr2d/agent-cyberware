@@ -1,10 +1,10 @@
 # Driving these CLIs from inside an outer sandbox
 
-> **Opt-in, like `opencode.md`.** `../SKILL.md` documents Claude Code and Codex as a caller
-> meets them on a bare machine. Everything here needs a second confinement layer around the
-> process — a bubblewrap or srt carve-out, a container, a CI runner with its own mount namespace — and
-> a reader who is not doing that cannot reach any of it. Open this file when you are dispatching
-> one of these CLIs into a sandbox you built.
+> **Opt-in, like `opencode.md`.** `../SKILL.md` documents Claude Code, Codex, and agy as a
+> caller meets them on a bare machine. Everything here needs a second confinement layer around
+> the process — a bubblewrap or srt carve-out, a container, a CI runner with its own mount
+> namespace — and a reader who is not doing that cannot reach any of it. Open this file when
+> you are dispatching one of these CLIs into a sandbox you built.
 
 **Verified 2026-08-28** — codex-cli 0.150.1, bubblewrap 0.11.2, Linux 6.8; **re-verified
 2026-10-19** on codex-cli 0.163.0 and bubblewrap 0.12.0, every probe below as expected. Both
@@ -13,6 +13,10 @@ re-measured here first-hand before being written down. **Measured 2026-10-29 und
 codex-cli 0.165.0, srt (`@anthropic-ai/sandbox-runtime`) 0.0.81, Ubuntu with
 `kernel.apparmor_restrict_unprivileged_userns=1`; both traps reproduced, asserted on files.
 The srt results and their limits are in *Under srt* below.
+
+**agy is not covered by the probes below.** On 2026-11-20, under srt, a denied tool returned
+no `.denied_actions` and a non-empty `.response` explaining the failure, so the guide's success
+check cannot be relied on there; see `agy.md`.
 
 ## The mechanism, first — it explains both traps
 

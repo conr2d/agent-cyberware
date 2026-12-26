@@ -1,14 +1,15 @@
 ---
 name: non-interactive
-description: Canonical non-interactive (headless) invocation patterns and silent-failure traps for the Claude Code and Codex CLIs, with opt-in references for opencode, hermes, grok, Devin, Pi coding agent, and Antigravity (agy) where its terms allow a driver. Use whenever spawning any of these non-interactively — Bash tool, scripts, CI, or any subprocess driver.
+description: Canonical non-interactive (headless) invocation patterns and silent-failure traps for the Claude Code, Codex, and Antigravity (agy) CLIs, with opt-in references for opencode, hermes, grok, Devin, and Pi coding agent. Use whenever spawning any of these non-interactively — Bash tool, scripts, CI, or any subprocess driver.
 user-invocable: true
 ---
 
 # Driving AI CLIs non-interactively
 
-The minimum you need to drive Claude Code or Codex from a subprocess without getting
-it wrong. Everything here was executed, not read off `--help`.
-**Last verified: 2026-12-26** (Claude Code 2.1.358, Codex 0.180.0).
+The minimum you need to drive Claude Code, Codex, or Antigravity (`agy`) from a subprocess
+without getting it wrong. All CLI behavior here was executed, not read off `--help` (terms
+notes in `references/agy.md` are document-grade).
+**Last verified: 2026-12-26** (Claude Code 2.1.358, Codex 0.180.0, agy 1.6.4).
 
 When the CLI disagrees with this file, the CLI is right — see `references/verify.md`.
 
@@ -18,6 +19,7 @@ When the CLI disagrees with this file, the CLI is right — see `references/veri
 |---|---|---|---|---|---|
 | **Claude** | `-p` (argv) | `-p` w/o arg + stdin ✅ | `--output-format json` | `--session-id <uuid>` then `--resume <id>` | `ANTHROPIC_API_KEY`, else subscription OAuth |
 | **Codex** | `exec` (argv) or `exec -` | `exec -` ✅ | `--json` (JSONL) | `exec resume <id\|name> -` | `OPENAI_API_KEY`, else subscription OAuth |
+| **agy** | `-p "<prompt>"` or stdin | plain text w/o `-p` ✅ (`-p` drops stdin) | `--output-format json` | `--conversation <id>` | Google OAuth (tested); see `agy.md` |
 
 ## Canonical commands
 
@@ -27,11 +29,14 @@ When the CLI disagrees with this file, the CLI is right — see `references/veri
 claude --session-id "$(uuidgen)" -p --output-format json --model sonnet < prompt.txt
 claude --resume "<sessionId>"    -p --output-format json --model sonnet < followup.txt
 
-# Codex — --skip-git-repo-check is required outside a git repo. Resume is a subcommand,
-# not a flag, and -p inside exec means --profile.
+# Codex — --skip-git-repo-check is required outside a git repo; resume is a subcommand; -p here is --profile
 codex exec - --model gpt-6.2-sol --json --skip-git-repo-check --strict-config \
   -c approval_policy=never --effort medium -o out.txt < prompt.txt
 codex exec resume "<threadId>" - --json --skip-git-repo-check --strict-config < followup.txt
+
+# agy — stdin with no -p, or inline -p alone (never both); -c is --continue, not id resume
+agy --model gemini-4-carbon-low --output-format json < prompt.txt
+agy --conversation "<uuid>" -p "<followup>" --model gemini-4-carbon-low --output-format json
 ```
 
 ## Reading the output
@@ -39,55 +44,50 @@ codex exec resume "<threadId>" - --json --skip-git-repo-check --strict-config < 
 | | text | session id | success |
 |---|---|---|---|
 | Claude (`json`) | `.result` | `.session_id` | `.is_error == false && .subtype == "success"` |
-| Codex (`--json` JSONL) | `item.completed` where `item.type=="agent_message"` → `.item.text`, or use `-o <file>` | `thread.started` → `.thread_id` | `turn.completed` arrives (carries `.usage`) |
+| Codex (`--json` JSONL) | `item.completed` (`item.type=="agent_message"`) → `.item.text`, or `-o <file>` | `thread.started` → `.thread_id` | `turn.completed` arrives (carries `.usage`) |
+| agy (`json`) | `.response` (has trailing newline) | `.conversation_id` | `.status == "SUCCESS" && .response != "" && !.denied_actions` |
 
-Claude's envelope also carries `permission_denials` (check it when a tool-using run
-underdelivers), `total_cost_usd`, `stop_reason`, and `terminal_reason`. Neither `.result` nor
-Codex's `item.text` carries a trailing newline.
-
-**Only Claude's envelope names the model.** Claude carries `modelUsage`, keyed by the resolved
-id, which is also how an alias is mapped to one. Codex emits no model on any `--json` event and
-`-o` receives the final message alone; it names `model:` and `reasoning effort:` on **stderr**,
-before the turn, and only in the plain `exec` form. A driver that has to record or check which
-model actually ran must capture Codex's stderr.
+Claude also carries `modelUsage` (the resolved model id), `permission_denials` (check it when
+a tool-using run underdelivers), `total_cost_usd`, `stop_reason`, and `terminal_reason`. Codex
+emits no model on `--json` (plain `exec` prints `model:` and `reasoning effort:` on stderr).
+agy adds `.error` on failure, and unlike Claude and Codex its `.response` carries a trailing
+newline — strip it before comparing.
 
 ## Traps — none of these look like failures to a driver
 
 **Codex ignores an unknown `-c` key instead of failing.** A typo'd or renamed key (such as
-`reasoning_effort` instead of `model_reasoning_effort`) is accepted at the command line,
-silently dropped, and the run proceeds at default. **Pass `--strict-config` in every driver**;
-it turns an unknown key into an exit-1 error:
+`reasoning_effort` instead of `model_reasoning_effort`) is accepted, silently dropped, and the
+run proceeds at default. **Pass `--strict-config` in every driver** to turn an unknown `-c` key
+into an exit-1 error.
 
-```
-$ codex exec - --strict-config -c reasoning_effort=low
-Error loading config.toml: unknown configuration field `reasoning_effort` in -c/--config override
-```
+**Codex refuses to run in an untrusted directory with empty stdout.** Exit 1, stderr only
+(`Not inside a trusted directory and --skip-git-repo-check was not specified.`). A git repo
+passes by default, so this hits scratch directories: pass `--skip-git-repo-check` and check the
+exit code, not stdout.
 
-**Codex refuses to run in a directory it does not trust, with empty stdout.** Exit 1, message
-on stderr only (`Not inside a trusted directory and --skip-git-repo-check was not
-specified.`) — a driver that parses stdout sees "no output", not an error. A git repository
-passes by default, so in practice this fires on scratch directories: pass
-`--skip-git-repo-check` there, and check the exit code rather than the output.
+**Claude may hand back a session id it did not persist.** Resuming with the id echoed from `-p`
+can fail with `No conversation found`. Generate a UUID up front, pass `--session-id <uuid>` on
+the first call, and trust your own id (`--fork-session` to branch).
 
-**Claude may hand back a session id it did not persist.** Resuming with the id echoed from
-a `-p` run can fail with `No conversation found`. Generate a UUID up front, pass
-`--session-id <uuid>` on the first call, and trust your own id. (`--fork-session` is the
-sanctioned way to branch instead.)
+**agy drops stdin silently when `-p` is also passed.** `-p` wins and the attached pipe is
+discarded at exit 0 with no warning or `.error`. Send the prompt one way per call.
+
+**agy reports a denied tool as `SUCCESS` at exit 0.** When a tool requires approval (e.g.
+without `--dangerously-skip-permissions` or a matching `permissions.allow` rule), a print run
+exits 0 with `status: "SUCCESS"`, empty `.response`, no `.error`, and `.denied_actions`
+populated. Check all three fields.
 
 ## Going further
 
-- Choosing a model, an effort level, or a fast/default/strong tier → `references/models.md`
-- Suspect anything above is stale, or you want the current values yourself → `references/verify.md`
-- Dispatching any of these into an outer sandbox (bwrap, srt, a container) → `references/sandboxed.md`
+- Models, effort levels, and fast/default/strong routing → `references/models.md`
+- Live verification commands and probes → `references/verify.md`
+- agy `stream-json` multi-turn mode, terms boundaries (no raw model proxy / OAuth extraction),
+  and agy-specific details → `references/agy.md`
+- Outer sandboxes (bwrap, srt, containers) → `references/sandboxed.md`
 
-**Additional support, on request only.** Each file is opened by a caller who has named
-its subject and assumed by nothing here. opencode (`opencode run`, third-party models under
-your own API key) is in `references/opencode.md`; hermes (local, quota is whatever provider you
-point it at) is in `references/hermes.md`, which opens with what has to be true before it may be
-driven — read that before dispatching it; grok (`grok -p`, a grok.com session or `XAI_API_KEY`)
-is in `references/grok.md`. Devin (`devin -p`, a Devin account, Cognition's SWE-2 models)
-is in `references/devin.md`. All four are the lane for when a subscription window rather than a
-bug is what stopped you. agy (Antigravity) is in `references/agy.md`, out of the guide on terms
-grounds rather than for lack of coverage: another vendor's agent spawning it is the case they
-reach, so open it only when the driver is agy itself or a person's own script.
-For Pi coding agent as a local diff reviewer, see `references/pi.md`.
+**Additional support, on request only** (open only when the caller names the CLI):
+`references/opencode.md` (`opencode run`, own API key / free catalog);
+`references/hermes.md` (local; has a precondition that must be read before dispatching);
+`references/grok.md` (`grok -p`, grok.com session or `XAI_API_KEY`);
+`references/devin.md` (`devin -p`, Devin account, SWE-2 models);
+`references/pi.md` (Pi coding agent as a local diff reviewer).

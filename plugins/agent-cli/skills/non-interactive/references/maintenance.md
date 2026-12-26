@@ -23,10 +23,13 @@ perishable go in `models.md` with a date on them.
 
 **Opt-in files exist as of 2026-08-27** — the same tier as the other references by cost, and
 different only in what opens them. `opencode.md`, `hermes.md`,
-`grok.md`, `devin.md`, `pi.md`, `sandboxed.md` and `agy.md` are each referenced from `../SKILL.md`
+`grok.md`, `devin.md`, `pi.md` and `sandboxed.md` are each referenced from `../SKILL.md`
 and opened only when the caller has named the thing they cover. Everything about them — surface,
 traps, config, probes — lives in the one file, so a standard pass neither runs their probes nor
-is made wrong by them going stale.
+is made wrong by them going stale. (`agy.md` held the same opt-in role from 2026-08-31 until
+2026-12-26, when Antigravity's revised terms explicitly permitted calling the unmodified harness
+from another harness; `agy`'s one-shot surface and silent traps returned to `../SKILL.md`, while
+`agy.md` stays as its deep-dive companion for `stream-json` and terms boundaries.)
 
 Two kinds qualify, and the test is the same in both: **who can reach it.**
 
@@ -42,15 +45,15 @@ Two kinds qualify, and the test is the same in both: **who can reach it.**
   checks a driver needs to distinguish those outcomes.
 - *A precondition the guide's reader does not have.* `sandboxed.md` needs an outer confinement
   layer; on a bare machine, following the canonical commands, none of it is reachable.
-  `agy.md` needs a caller Antigravity's terms permit, which the reader of this skill usually
-  is not.
+  `agy.md` previously sat here on terms grounds (2026-08-31 to 2026-12-26), until Antigravity's
+  revised terms explicitly permitted another harness to invoke the unmodified `agy` binary.
 
 The second kind was added 2026-08-28 after two genuinely silent Codex traps arrived aimed at
 `../SKILL.md` and would have grown it 24 % for an audience that has to build a bwrap carve-out
 first. The reachability corollary already settled that; what was missing was somewhere else for
 them to go. Now there is. The bar for *promoting* any of these files' contents into
-`../SKILL.md` is unchanged, and nothing has met it. hermes is the clearest case of the bar
-holding: its traps are as reachable as any in the guide, and what keeps it out is that it has
+`../SKILL.md` is unchanged (`agy` returned when its terms barrier lifted; none of the other
+opt-in CLIs has met it). hermes is the clearest case of the bar holding: its traps are as reachable as any in the guide, and what keeps it out is that it has
 no JSON envelope, so nothing it teaches can be stated in the guide's own output table.
 The envelope is not sufficient on its own. grok has one and stayed out, because a driver
 following this guide cannot reach its traps, measured 2026-09-25. **Promotion is the operator's
@@ -67,17 +70,14 @@ this file has not executed. Recorded so the gap is not read as an omission and
 filled in. An unknown `--disallowed-tools` name is ignored silently and stays out of
 `grok.md` until a command there passes the flag — a confined lane would be that command.
 
-**agy widened that second kind on 2026-08-31 rather than adding a third.** It had been one of
-the guide's CLIs since the skill was written. What removed it is the same reachability test,
-applied to the *caller* instead of the environment: Antigravity's terms turn on who is driving,
-and an agent of another vendor spawning `agy` is the case they reach. The reader who pays for
-`../SKILL.md` on every invocation is a session of exactly such an agent — **this skill is
-installed in the one product that may not do what the page described.** A caller the terms do
-permit, agy driving agy or a person's own script, is a precondition that reader lacks, which is
-the second kind as already stated once *environment* is read as *precondition*. Nothing was
-deleted: the surface, the four traps, the model notes and every probe moved intact, and the
-terms judgement sits at the top of the file with its grade, because it is read from a published
-agreement rather than executed and can change without notice.
+**agy widened that second kind on 2026-08-31 and returned to `../SKILL.md` on 2026-12-26.**
+It had been one of the guide's CLIs since the skill was written, moved to opt-in when
+Antigravity's earlier terms prohibited use "in connection with products not provided by us",
+and returned after the late-2026 terms revision explicitly permitted calling the unmodified
+Antigravity harness (`agy -p`, ACP) as a tool or subagent from another harness while continuing
+to prohibit OAuth extraction and raw model proxying. One-shot invocation and its two silent
+traps are back in `../SKILL.md`; `stream-json` multi-turn mode, the terms table, and the
+extended agy probes stay in `agy.md` to keep `../SKILL.md` thin.
 
 Corollary: resist re-adding flag catalogs. `--bare`, `--ephemeral`, `--max-budget-usd`,
 streaming-input mode and friends were all documented at one point and all removed — that is
@@ -104,28 +104,25 @@ only that a row is present; whether it is true is what an `agent-skill:tiered` p
 
 | section | why this skill is its only carrier |
 |---|---|
-| Quick reference | Both CLIs' prompt, stdin, JSON, resume and auth surfaces side by side. `--help` gives one CLI at a time and never says which of two prompt sources wins when both are passed. |
-| Canonical commands | The exact call per CLI, carrying the flags whose absence fails silently — `--skip-git-repo-check`, `--strict-config`, a pinned `--session-id`. Assembling these from `--help` is precisely how the traps below get reached. |
-| Reading the output | Which field carries the text, the session id and the success verdict, per CLI and per format. A success check written against the wrong field is the failure this skill exists for, and no one document states both shapes. |
+| Quick reference | All three core CLIs' (Claude, Codex, agy) prompt, stdin, JSON, resume and auth surfaces side by side. `--help` gives one CLI at a time and never says which of two prompt sources wins when both are passed. |
+| Canonical commands | The exact call per CLI, carrying the flags whose absence fails silently — `--skip-git-repo-check`, `--strict-config`, a pinned `--session-id`, stdin-without-`-p` for agy. Assembling these from `--help` is precisely how the traps below get reached. |
+| Reading the output | Which field carries the text, the session id and the success verdict, per CLI and per format. A success check written against the wrong field is the failure this skill exists for, and no one document states all three shapes. |
 | Traps — none of these look like failures to a driver | The core of the skill, and the one thing no `--help` will ever supply: a flag's documentation says what it does and never what it does wrong. Each entry names an exit code, a stream, and a field the caller would have believed. |
-| Going further | The pointers to the reference files, and the one-line naming of the opt-in files. That line is the entire mechanism by which opencode, hermes, grok, devin, sandbox and agy coverage cost nothing on an ordinary invocation. It is also the only place a reader learns that agy is out on terms grounds rather than missing, which is what stops a session assembling the calls from `--help` instead. The hermes pointer earns its clause the same way and is held to the same limit: it says a precondition exists and does not say what it is, because the frontmatter names hermes only so the skill fires for a caller who asks, and says nothing of the precondition, so this line is the only notice a session gets that the file has to be read before that CLI is driven. **What the precondition actually is belongs to `hermes.md` alone** — a review on 2026-09-03 found the unattended-execution fact itself restated here and removed it, which is the leak this row exists to keep out. **It deliberately does not point here**, unlike the sibling plugins' skills: a maintainer's pointer in a caller-facing list is paid by every caller who will never edit, and an updater arrives through this file's own procedure or through the notice at the top of `verify.md`, which is where a re-verification pass starts. Recorded so the absence is not read as an omission and filled in. |
+| Going further | The pointers to the reference files (`models.md`, `verify.md`, `agy.md` for `stream-json` and terms boundaries, `sandboxed.md`), and the one-line naming of the opt-in files. That line is the entire mechanism by which opencode, hermes, grok, devin, pi and sandbox coverage cost nothing on an ordinary invocation. The hermes pointer earns its clause by saying a precondition exists without stating what it is, because the frontmatter names hermes only so the skill fires for a caller who asks, and says nothing of the precondition, so this line is the only notice a session gets that the file has to be read before that CLI is driven. **What the precondition actually is belongs to `hermes.md` alone** — a review on 2026-09-03 found the unattended-execution fact itself restated here and removed it, which is the leak this row exists to keep out. **It deliberately does not point here**, unlike the sibling plugins' skills: a maintainer's pointer in a caller-facing list is paid by every caller who will never edit, and an updater arrives through this file's own procedure or through the notice at the top of `verify.md`, which is where a re-verification pass starts. Recorded so the absence is not read as an omission and filled in. |
 
 ## Update procedure
 
-0. Update both first, then stamp: `claude update && codex update`. Both subcommands exist and
-   are no-ops when current (verified 2026-08-27). Do this *before* reading versions, not after.
-   Codex moved mid-pass on 2026-08-27. Updating up front collapses that into one known version
-   per CLI for the whole pass, and it is also the honest target: a driver written against this
-   file runs whatever is current, not whatever was installed here. Re-read both versions at the
-   *end* anyway and confirm they still match the stamp. **agy is stamped in `agy.md`, not
-   here** — it self-updates on its own schedule and did so mid-pass on 2026-08-22 and
-   2026-08-27, invalidating every agy verdict taken before it, so that file's own procedure
-   updates and stamps it when someone opens it. **hermes is the same case for the same reason**
-   and is stamped in `hermes.md`: its install announces on every start how far behind it is, so
-   a pass that has not run `hermes update` first is measuring a version nobody will be running.
-   **grok is stamped in `grok.md`**, from `grok --version` after `grok update --check` reports
-   that build current. **devin is stamped in `devin.md`**, from `devin --version`.
-1. Run everything in `verify.md`, top to bottom.
+0. Update first, then stamp: `claude update && codex update` (and `agy update` when not running
+   inside an active `agy` session that it would restart). Do this *before* reading versions, not
+   after. Codex moved mid-pass on 2026-08-27, and `agy` self-updates on its own schedule (doing
+   so mid-pass on 2026-08-22 and 2026-08-27). Updating up front collapses that into one known
+   version per CLI for the whole pass, and re-reading all three versions at the *end* confirms
+   they still match the stamp in `../SKILL.md`. **hermes is stamped in `hermes.md`** after
+   `hermes update`. **grok is stamped in `grok.md`**, from `grok --version` after
+   `grok update --check` reports that build current. **devin is stamped in `devin.md`**, from
+   `devin --version`.
+1. Run everything in `verify.md`, top to bottom, then the extended probes in `agy.md`, and
+   re-stamp `agy.md`.
 2. Any behaviour probe that *stops* failing means a trap was fixed upstream — remove it
    from `../SKILL.md` rather than leaving a stale warning. **Keep the probe and invert it**,
    so it now asserts the fix. An upstream fix is a claim like any other and can be reversed;

@@ -1,14 +1,12 @@
 # opencode — additional support
 
-> **Not one of the two.** `../SKILL.md` covers Claude Code and Codex, and is paid for on every
-> invocation. This file is loaded only when a caller has actually asked for opencode, and
-> nothing in it is assumed by the rest of the skill.
+> **Not one of the core three.** `../SKILL.md` covers Claude Code, Codex, and agy, and is paid
+> for on every invocation. This file is loaded only when a caller has actually asked for
+> opencode, and nothing in it is assumed by the rest of the skill.
 
-Why it is here at all: both CLIs in the guide are bound to subscription windows. Codex enforces
-a 5-hour window per account, and when it closes there is no second-opinion lane left — agy does
-not fill the gap for an agent-driven caller, on terms grounds, which is why it is opt-in too
-(`agy.md`). opencode's quota is whatever API key the caller holds, so it is the fallback that
-does not share a limit with anything else.
+Why it is here at all: the core CLIs in the guide are bound to subscription windows. Codex
+enforces a 5-hour window per account, and opencode's quota is whatever API key the caller
+holds, so it is the fallback that does not share a subscription limit with anything else.
 
 **Verified 2026-10-19** — opencode 2.0.32, model `opencode/deepseek-v4.1-flash-free`,
 bubblewrap 0.12.0; **probes re-run 2026-11-10 on 2.2.6**, with two results changed: the

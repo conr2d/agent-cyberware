@@ -397,3 +397,22 @@ Executed on opt-in CLIs:
   grok.com.` and lists `grok-4.7 (default)` (`modelUsage` also reports `grok-4.7`). All traps
   held (stdin discard, relative `--prompt-file` vs `--cwd`, same-dir vs other-dir
   `--session-id`, loud unknown model, and cancelled write under `--permission-mode default`).
+
+
+### 2026-12-26 — agy promoted back to first-class; `SKILL.md` trimmed
+
+Antigravity's published Additional Terms of Service (§6, read 2026-12-26 from published docs,
+not verified with the vendor) now explicitly permit calling the unmodified Antigravity harness
+(`agy -p`, ACP) as a tool or subagent from another harness while continuing to prohibit OAuth
+token extraction and raw model proxying. That removes the caller-reachability reason `agy`
+moved to opt-in on 2026-08-31.
+
+Executed on agy 1.6.4 (`gemini-4-carbon-low`): `--conversation <id>` resume round-trip recalled
+the code word (`LARCH\n`) with matching `.conversation_id` and `status: "SUCCESS"`. Promoted
+`agy`'s one-shot surface, `--conversation` resume, JSON envelope, and two one-shot silent traps
+back into `SKILL.md`, `models.md`, and `verify.md`, while keeping `stream-json` multi-turn
+mode, the terms table, and argv-error probes in `references/agy.md` behind a one-line pointer.
+Tightened the existing Claude/Codex traps, output prose, and opt-in list in `SKILL.md` at the
+same time so adding the third CLI kept `SKILL.md` at the same length overall. Updated
+`evals/h-agy/case.yaml` for cross-harness invocation and re-ran all thirteen plugin trigger
+eval cases (13/13 passed).
