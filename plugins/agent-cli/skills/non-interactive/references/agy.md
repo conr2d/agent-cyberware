@@ -5,10 +5,19 @@
 > multi-turn mode, the terms boundaries, the full model catalogue notes, and agy-only probes.
 
 **The terms judgement, updated 2026-12-26. Read from the published
-[Antigravity Additional Terms of Service](https://antigravity.google/terms/) (§6) and official
+[Antigravity Additional Terms of Service](https://antigravity.google/terms/) and official
 documentation, not verified with the vendor** — a document-grade claim, weaker than the
 executed ones below, and the kind that changes without notice. Re-read before relying on this
 file.
+
+**Cite it by phrase, not by ordinal.** The page carries no `§` and no digits in its text: the abuse
+clause is an `<li>` in an `<ol>` that CSS renders with decimal markers, so what a reader sees as
+"6." is absent from every text fetch and moves the moment an item is inserted above it — a
+silent failure. Two phrases locate it instead: the clause begins **"Do not abuse, harm, interfere
+with, or disrupt the Service"**, and the carve-out is the sentence inside it beginning **"running
+the unmodified Antigravity harness through its supported interfaces"**. A phrase that cannot be
+found sends you back to the page, which is the point of quoting one; `verify.md` greps for the
+second.
 
 The current terms explicitly separate **running the unmodified Antigravity harness through
 supported interfaces** (permitted) from **credential extraction or raw model proxying**
@@ -35,22 +44,14 @@ inferred, by analogy with Codex in `sandboxed.md`, and was not isolated.
 The core one-shot probes are in `verify.md`; this file carries the extended `stream-json` and
 argv-error probes at the end.
 
-## Quick reference
+## stream-json, multi-turn
 
-| | Prompt | Stdin | JSON out | Resume | Auth |
-|---|---|---|---|---|---|
-| **agy** | `-p "<prompt>"` inline, or stdin | plain text with no `-p` ✅; `-p` wins and stdin is dropped | `--output-format json` | `--conversation <id>` | Google OAuth (tested); API key / ADC doc-grade |
-
-## Canonical commands
+One-shot — inline prompt vs stdin, `--output-format json`, `--conversation` resume — is in
+`../SKILL.md` and is not repeated here; how `agy` resolves auth is written out above, beside the
+terms table, because the doc-grade caveat belongs with it. Driving a whole session down one
+process is what this file adds:
 
 ```bash
-# either give the prompt inline with -p, or send it on stdin with no -p at all.
-# -p wins when both are present, and the stdin side is then dropped without a word.
-agy -p "<prompt>" --model gemini-4-carbon-low --output-format json
-agy --model gemini-4-carbon-low --output-format json < prompt.txt
-# resume by id is --conversation; -c is --continue and takes no value
-agy --conversation "<uuid>" -p "<followup>" --model gemini-4-carbon-low --output-format json
-
 # many turns down one pipe: no -p, and both formats must be stream-json
 echo '{"event":"user","message":{"role":"user","content":"<prompt>"}}' \
   | agy --input-format stream-json --output-format stream-json --model gemini-4-carbon-low
@@ -60,12 +61,13 @@ echo '{"event":"user","message":{"role":"user","content":"<prompt>"}}' \
 capped near 128KB on Linux (`MAX_ARG_STRLEN`), and stream-json is the wrong escape because it
 carries the prompt as a JSON string field that has to survive escaping.
 
-## Reading the output
+## Reading the stream
+
+One-shot field names are in `../SKILL.md`; on a stream the result is nested one level deeper.
 
 | | text | session id | success |
 |---|---|---|---|
-| agy (`json`) | `.response` | `.conversation_id` | `.status == "SUCCESS" && .response != ""`, and no `.denied_actions` |
-| agy (`stream-json`) | final `.event == "result"` → `.result.response` | `.result.conversation_id` (top-level only on `init`) | the same three, under `.result` |
+| agy (`stream-json`) | final `.event == "result"` → `.result.response` | `.result.conversation_id` (top-level only on `init`) | the three from `../SKILL.md`, under `.result` |
 
 **agy adds `.error` on a failed run** — an unknown `--model` gives `status: "ERROR"`, exit 1
 and `.error` naming the rejected slug, with the same message repeated on stderr (stderr was empty
@@ -77,18 +79,13 @@ any work (see the denied-tool trap below).
 
 ## Traps — none of these look like failures to a driver
 
-**agy drops stdin without a word when `-p` is also present.** Both are valid prompt sources,
-`-p` wins, and the pipe you attached is discarded — no warning, no `.error`, exit 0, and a
-fluent answer to the wrong question. Of the agy prompt mistakes documented here it is the only
-one that still fails silently, and it is easy to reach by templating a command that appends
-`-p` onto a driver that already redirects a file in. Pick one source per call.
-
-Its louder siblings need no trap of their own but are worth knowing, since all three used to
-be silent: a value-less `-p` swallowing the next flag, a stray positional left over from
-`-c "<id>"` (`-c` is `--continue` and takes no value — resume by id is `--conversation`), and
-`-p` passed in stream-json mode all now exit 2 with stdout empty and a diagnostic on stderr.
-The first two name the token; the third reports the mode conflict and has no swallowed token
-to name.
+**stdin dropped beside `-p` is in `../SKILL.md`** — it is the only agy prompt mistake left that
+fails silently, and it is easy to reach by templating a command that appends `-p` onto a driver
+that already redirects a file in. Its three siblings are worth knowing because all three used to
+be silent and now exit 2 with stdout empty and a diagnostic on stderr: a value-less `-p`
+swallowing the next flag, a stray positional left over from `-c "<id>"` (`-c` is `--continue` and
+takes no value — resume by id is `--conversation`), and `-p` passed in stream-json mode. The
+first two name the token; the third reports the mode conflict and has no swallowed token to name.
 
 **agy reports a denied tool as a successful run.** Without `--dangerously-skip-permissions`, a
 tool-using print run exits **0** with `status: "SUCCESS"`, an empty `.response` and no `.error`
@@ -134,8 +131,11 @@ it.** The failure is loud, which is why it is here rather than above. What it co
 that worked yesterday and a retry that fixes it, or, as with the 3.7 rows by 2026-10-20, a
 driver whose every call now fails.
 
-Re-read 2026-10-30 on agy 1.4.10, run by the operator rather than an agent: the same six rows.
-Re-read 2026-11-10 on agy 1.5.3, also by the operator, in a single listing: the same six rows.
+**Hand re-reads of the catalogue on later versions** — 1.4.10 on 2026-10-30 and 1.5.3 on
+2026-11-10, run by the operator rather than an agent. The 1.5.3 read is recorded in
+[`history.md`](history.md)'s 2026-11-10 *Refresh pass* entry (noting the same six rows as
+1.4.10). Each found the catalogue unchanged on its own date; neither is evidence about the rows
+`models.md` lists today.
 
 With no `--model`, an unpinned run's `init` event omits `model` entirely, so the default is not
 readable back from the envelope (observed on 1.1.16, 1.1.18, 1.1.22, 1.4.2, and 1.5.13); a pinned run's
@@ -144,9 +144,9 @@ updates itself without being asked, so the version you tested against is not nec
 one that runs. It self-updated mid-pass on both 2026-08-22 and 2026-08-27.
 
 **Where agy sits on the fast / default / strong ladder**, for a caller routing by complexity
-hint the way `models.md` describes for the other two: the Gemini 4 / Helium / Hydrogen slugs
-above replaced `gemini-3.8-flash-*` on 1.6.4, and their rung mapping has not yet been
-benchmarked here.
+hint the way `models.md` describes for the other two: the `gemini-4-*` rows in `models.md`
+replaced `gemini-3.8-flash-*` on 1.6.4, and their rung mapping has not yet been benchmarked
+here.
 
 ## Verifying this file
 

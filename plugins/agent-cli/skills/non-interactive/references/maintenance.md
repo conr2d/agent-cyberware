@@ -79,6 +79,24 @@ to prohibit OAuth extraction and raw model proxying. One-shot invocation and its
 traps are back in `../SKILL.md`; `stream-json` multi-turn mode, the terms table, and the
 extended agy probes stay in `agy.md` to keep `../SKILL.md` thin.
 
+**What carries that tier is a sentence, not a probe** — the published carve-out beginning
+"running the unmodified Antigravity harness through its supported interfaces", which `agy.md`
+quotes **by phrase** rather than by the ordinal a browser renders beside it: those markers come
+from list styling, so they are absent from any text fetch and move when an item is inserted above.
+Terms do not move often, so this is a **falsifier rather than a schedule**. `verify.md` greps for
+the phrase inside the pass already run and prints the fetch status and the served copy's `age`
+beside the count, because an offline run must not read as a revocation and a shared cache can serve
+an hour-old page. A count of 1 has never meant *permitted* or even *unchanged*; it means only that
+the phrase is still on the page. A genuine miss is
+a tier question rather than a staleness one, and it is settled by reading the clause, not by the
+grep: `agy` goes back to opt-in only if the carve-out is really gone, and `h-agy` is then rewritten
+for the opt-in tier the way it was written before 2026-12-26. One command is the whole cost of
+holding a document-grade claim across a tier boundary, and it is cheaper than the alternative: the
+move *to* opt-in rested on terms text read once, and later re-reads that found nothing (such as the
+2026-11-20 entry in `history.md`) were done by hand, on nothing in
+the pass telling anyone to look. The reversal was found four months later the same way. A watch that
+depends on remembering is not a procedure.
+
 Corollary: resist re-adding flag catalogs. `--bare`, `--ephemeral`, `--max-budget-usd`,
 streaming-input mode and friends were all documented at one point and all removed — that is
 `--help`'s job, and carrying them made the guide long enough to hide a real error.
@@ -108,7 +126,7 @@ only that a row is present; whether it is true is what an `agent-skill:tiered` p
 | Canonical commands | The exact call per CLI, carrying the flags whose absence fails silently — `--skip-git-repo-check`, `--strict-config`, a pinned `--session-id`, stdin-without-`-p` for agy. Assembling these from `--help` is precisely how the traps below get reached. |
 | Reading the output | Which field carries the text, the session id and the success verdict, per CLI and per format. A success check written against the wrong field is the failure this skill exists for, and no one document states all three shapes. |
 | Traps — none of these look like failures to a driver | The core of the skill, and the one thing no `--help` will ever supply: a flag's documentation says what it does and never what it does wrong. Each entry names an exit code, a stream, and a field the caller would have believed. |
-| Going further | The pointers to the reference files (`models.md`, `verify.md`, `agy.md` for `stream-json` and terms boundaries, `sandboxed.md`), and the one-line naming of the opt-in files. That line is the entire mechanism by which opencode, hermes, grok, devin, pi and sandbox coverage cost nothing on an ordinary invocation. The hermes pointer earns its clause by saying a precondition exists without stating what it is, because the frontmatter names hermes only so the skill fires for a caller who asks, and says nothing of the precondition, so this line is the only notice a session gets that the file has to be read before that CLI is driven. **What the precondition actually is belongs to `hermes.md` alone** — a review on 2026-09-03 found the unattended-execution fact itself restated here and removed it, which is the leak this row exists to keep out. **It deliberately does not point here**, unlike the sibling plugins' skills: a maintainer's pointer in a caller-facing list is paid by every caller who will never edit, and an updater arrives through this file's own procedure or through the notice at the top of `verify.md`, which is where a re-verification pass starts. Recorded so the absence is not read as an omission and filled in. |
+| Going further | The pointers to the reference files (`models.md`, `verify.md`, `agy.md` for `stream-json` and terms boundaries, `sandboxed.md`), and the one-line naming of the opt-in files. That line is the entire mechanism by which opencode, hermes, grok, devin, pi and sandbox coverage cost nothing on an ordinary invocation. The hermes pointer earns its clause by saying a precondition exists without stating what it is, because the frontmatter names hermes only so the skill fires for a caller who asks, and says nothing of the precondition, so this line is the only notice a session gets that the file has to be read before that CLI is driven. **The `agy.md` pointer names a terms boundary rather than a precondition, and that is not the hermes defect come back:** `agy` is usable end to end out of `../SKILL.md`, so that pointer is the only notice a caller who never opens the reference gets, on a lane they are already driving, that a boundary exists at all. hermes is reached only by name, so its notice can live in its own file's header, and **what the precondition actually is belongs to `hermes.md` alone** — a review on 2026-09-03 found the unattended-execution fact itself restated here and removed it, which is the leak this row exists to keep out. **It deliberately does not point here**, unlike the sibling plugins' skills: a maintainer's pointer in a caller-facing list is paid by every caller who will never edit, and an updater arrives through this file's own procedure or through the notice at the top of `verify.md`, which is where a re-verification pass starts. Recorded so the absence is not read as an omission and filled in. |
 
 ## Update procedure
 
@@ -122,7 +140,9 @@ only that a row is present; whether it is true is what an `agent-skill:tiered` p
    `grok update --check` reports that build current. **devin is stamped in `devin.md`**, from
    `devin --version`.
 1. Run everything in `verify.md`, top to bottom, then the extended probes in `agy.md`, and
-   re-stamp `agy.md`.
+   re-stamp `agy.md`. The terms tripwire near the top of `verify.md` is the only line in the pass
+   that checks something no probe can reach; it separates a failed fetch from a missed phrase, and
+   neither is a verdict on what the terms allow.
 2. Any behaviour probe that *stops* failing means a trap was fixed upstream — remove it
    from `../SKILL.md` rather than leaving a stale warning. **Keep the probe and invert it**,
    so it now asserts the fix. An upstream fix is a claim like any other and can be reversed;
@@ -140,9 +160,14 @@ only that a row is present; whether it is true is what an `agent-skill:tiered` p
    it is repeated here because this is the step where a trap gets added and the corollary is not
    read from here. Any new *section* adds its row to the section inventory above in the same
    commit — but the gate counts sections, so a trap added inside *Traps* reaches nothing
-   mechanical, and this step is the whole of the check. **A description edit, or a new opt-in
-   file, re-runs the trigger evals**: `claude plugin eval plugins/agent-cli --trust-plugin`, from the
-   repository root. Its cases are in `evals/` at the plugin root, one per subject the
+   mechanical, and this step is the whole of the check. **A description edit, a new opt-in
+   file, or an edit to a case's graders re-runs the trigger evals**: `claude plugin eval
+   plugins/agent-cli --trust-plugin`, from the repository root. A grader a correct answer can miss
+   is worse than no grader, because it reports the trap as covered. Run the affected case first
+   (`--case 'h-agy*'`) to see a pattern move; two or three samples are enough for that and not for
+   concluding a broadened description still fires, which is what the full set and the transcripts
+   are for.
+   Its cases are in `evals/` at the plugin root, one per subject the
    description has to catch and one per near-miss it must not; a new opt-in file adds a case.
 5. Append an entry to `history.md`, newest last: what moved, what was verified by execution,
    what was only read from `--help`. **Keep it under about forty lines.** On 2026-08-28,

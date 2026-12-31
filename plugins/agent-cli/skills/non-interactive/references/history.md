@@ -416,3 +416,39 @@ Tightened the existing Claude/Codex traps, output prose, and opt-in list in `SKI
 same time so adding the third CLI kept `SKILL.md` at the same length overall. Updated
 `evals/h-agy/case.yaml` for cross-harness invocation and re-ran all thirteen plugin trigger
 eval cases (13/13 passed).
+
+### 2026-12-31 — agy's tier gets a falsifier; the terms clause is cited by phrase
+
+Re-reading the published terms to date-check the entry above found the citation and the pass both
+weaker than they looked.
+
+**`agy.md` cited the abuse clause as `§6`.** It is an `<li>` in a CSS-numbered `<ol>`: a browser
+prints "6." beside it, a text fetch shows no marker, and an item inserted above moves the ordinal
+silently. `agy.md` now quotes the clause's opening ("Do not abuse, harm, interfere with, or disrupt
+the Service") and the carve-out ("running the unmodified Antigravity harness through its supported
+interfaces"). Older entries keep their `§6`: records, not pointers.
+
+**Nothing in the pass checked what `agy`'s tier rests on.** `maintenance.md` names the carve-out as
+the falsifier; `verify.md` gained a tripwire that fetches the page (`-L`, `--compressed`), prints
+`fetch=`, byte count and served `age`, folds whitespace, strips tags, and counts occurrences of the
+phrase. Executed 2026-12-31: count 1; 0 with the sentence deleted; `fetch=6` offline and `fetch=22`
+on 404, reported as a failed fetch rather than a missing clause. A count says only *the phrase is on
+the page* — never *unchanged* or *permitted*. The shared cache (`s-maxage=3600`,
+`stale-while-revalidate=3600`) ignores query strings and unauthenticated `Cache-Control: no-cache`
+(`age` climbed 556 to 568 across distinct cache-busters), so printing `age` is the honest part. A
+miss is settled by reading the clause, never by the grep.
+
+**`h-agy`'s composite grader became four**, one assertion each: the composite required `agy` and
+`--output-format json` on one line, failing the backslash-continued form in `verify.md`. Cold
+reviews against this diff caught an initial replacement passing `-p` near `stdin` without naming the
+loss. The trap now checks the prompt flag beside an input-stream noun *and* a loss verb beside that
+noun, in either order; `json` requires its boundary; `cat prompt.txt | agy`, `< "prompt.txt"` and
+`$(cat prompt.txt)` pass where `jsonl`, heredocs and here-strings do not. Verified with the full
+plugin eval harness: `h-agy` 1.00 with the plugin vs 0.83 without, every near-miss 1.00/1.00. What
+regex cannot distinguish — a recommended trap vs a warned-about one — is noted in the case file.
+
+Also here: `agy.md` drops its duplicated one-shot quick reference, canonical commands, `json` output
+row and stdin-trap restatement (all in `../SKILL.md`), points the 1.5.3 hand re-read to this file's
+2026-11-10 *Refresh pass* entry (with the 1.4.10 date kept in `agy.md`) as evidence for their own
+dates only, and updates "the slugs above" to name `models.md`. Both moves of `agy` across the tier
+line rested on terms text read by hand; the tripwire closes that gap.
