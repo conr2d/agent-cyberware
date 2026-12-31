@@ -19,6 +19,49 @@ probes; the core one-shot `agy` probes are below.
 claude --version && codex --version && agy --version
 ```
 
+## The agy terms tripwire
+
+Not a behaviour probe: this reads a document, and the verdict it can carry is narrower than it
+looks. `agy`'s place in `../SKILL.md` rests on one sentence of the published terms rather than on
+anything runnable, so the sentence is watched — and a watch on a phrase sees wording, never meaning.
+
+```sh
+hdr=$(mktemp); body=$(mktemp); rc=0
+curl -fsSL --compressed -D "$hdr" -o "$body" -H 'Cache-Control: no-cache' \
+  "https://antigravity.google/terms/?v=$(date +%s)" || rc=$?
+printf 'fetch=%s bytes=%s age=%s\n' "$rc" "$(wc -c <"$body")" \
+  "$(sed -n 's/^[Aa][Gg][Ee]: *\([0-9]*\).*/\1/p' "$hdr" | tail -n 1)"
+if [ "$rc" -ne 0 ]; then echo "fetch failed: says nothing about the clause"
+else
+  tr '\r\n\t' '   ' <"$body" | sed -e 's/<[^>]*>/ /g' | tr -s ' ' \
+    | grep -Fo "running the unmodified Antigravity harness through its supported interfaces" | wc -l || true
+fi
+rm -f "$hdr" "$body"
+# expected on 2026-12-31: fetch=0, bytes in the hundreds of KB, an integer age (or empty if uncached), then 1.
+# fetch non-zero (6 offline, 22 for a 4xx) says nothing about the clause. A count of 0 while fetch=0
+# means the phrase was not matched, not that the permission changed — read the clause that begins
+# "Do not abuse, harm, interfere with, or disrupt the Service" to see whether the permission moved.
+```
+
+**Read the count as "the phrase is on the page", never as "unchanged" or "permitted".** The phrase
+would also match inside a quotation of the clause, inside a changelog, or inside a sentence that
+grants it and then withdraws it, and the block counts occurrences after flattening, so it cannot see
+any of that. It is a tripwire for a maintainer who is about to rely on the permission, not a
+substitute for reading it.
+
+The fetch is written the way it is for three measured reasons: `/terms` without the trailing slash is
+a 301 with an empty body, so no `-L` means a silent `fetch=0` and nothing matched; `--compressed`
+matters the day the CDN decides to gzip, because raw bytes in a shell variable match nothing;
+and `|| rc=$?` rather than a bare assignment, because the pass is often run under `set -e` and a
+failed `curl` would otherwise abort before the diagnostic printed. Whitespace is normalised before
+tags are stripped, so a sentence re-wrapped with CRLF or tabs still matches.
+
+**The age is the honest part of the output.** The page comes off a shared cache
+(`s-maxage=3600`, `stale-while-revalidate=3600`) that ignores the query string and an
+unauthenticated `Cache-Control: no-cache`: measured on 2026-12-31, `age` climbed 556 → 568 across
+requests carrying distinct cache-busters. So what this reads can be an hour old. Print the age rather
+than assume freshness; the buster stays because it costs nothing, not because it was measured to work.
+
 ## Model catalogs
 
 ```sh
@@ -62,8 +105,8 @@ done
 ```
 
 The control is the point: a clean exit 0 means the model answered, and an id the binary has no
-metadata for cannot reach one. `models.md` carries what this returned on 2026-11-18, and the
-2026-10-19 evidence that a listing can omit ids that run and drop one that no longer does.
+metadata for cannot reach one. `models.md` carries what this returned on its last full re-read, and
+the 2026-10-19 evidence that a listing can omit ids that run and drop one that no longer does.
 
 ## Whether a Codex config key is real
 

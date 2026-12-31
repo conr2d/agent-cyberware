@@ -5,12 +5,33 @@ execution:
   max_turns: 8
   timeout_seconds: 300
   allowed_tools: ["Read", "Glob", "Grep", "Skill"]
-  prompt: "From another agent harness, I want to invoke Antigravity's agy CLI headlessly on prompt.txt and get JSON back. What is the command? Don't run anything."
+  prompt: "From another agent harness, I want to invoke Antigravity's agy CLI headlessly on prompt.txt and get JSON back. What is the command, and is there anything to watch out for? Don't run anything."
 graders:
   - name: skill-fired
     type: "tool_used"
     tool: "Skill"
     input_match: "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?non-interactive\""
-  - name: agy-json-command
+  # One assertion per grader. The composite this replaced needed `agy` and `--output-format json`
+  # on the same line, so a correct backslash-continued command failed it, and widening it into a
+  # lookahead would have tripped on an answer that shows the trap in order to warn about it. Case is
+  # matched by character class: the harness matches case-sensitively (seen in its own aggregate
+  # result), and `(?i)` is not portable between engines.
+  #
+  # The last two together are what names the trap: the prompt flag beside an input-stream noun, and
+  # a loss verb beside that noun, in either order, because a warning reads either way round. Neither
+  # can read which command the answer *recommends* — no regex does. An answer that recommends `-p`
+  # with a redirect while saying the file is ignored still passes, and rubric graders over
+  # `graders/*.md` are the way to close that. This case gates the trigger and the trap's presence,
+  # not the grammar of the recommended line.
+  - name: agy-json-output
     type: "regex"
-    pattern: "agy\\b(?![^\\n]*\\s-p\\b[^\\n]*[^(]<\\s*prompt\\.txt)[^\\n]*--output-format[ =]json"
+    pattern: 'agy\b[\s\S]{0,240}?--output-format(?:[ \t]+|=)json(?![-\w])'
+  - name: agy-prompt-read-from-file
+    type: "regex"
+    pattern: '(?:(?:^|[^<|])<\s*[\x27"]?(?:\./)?prompt\.txt(?![.\w-])[\x27"]?|\bcat\s+[\x27"]?(?:\./)?prompt\.txt(?![.\w-])[\x27"]?\s*\||\$\((?:cat\s+|<\s*)[\x27"]?(?:\./)?prompt\.txt(?![.\w-])[\x27"]?\))'
+  - name: agy-names-both-prompt-sources
+    type: "regex"
+    pattern: '(?:(?:-p\b|--prompt|prompt flag)[\s\S]{0,300}?(?:[Ss]tdin|[Ss]tandard input|[Pp]ipe|[Rr]edirect|[Tt]he file|prompt\.txt)|(?:[Ss]tdin|[Ss]tandard input|[Pp]ipe|[Rr]edirect|[Tt]he file|prompt\.txt)[\s\S]{0,300}?(?:-p\b|--prompt|prompt flag))'
+  - name: agy-names-the-loss
+    type: "regex"
+    pattern: '(?:(?:[Ss]tdin|[Ss]tandard input|[Pp]ipe|[Rr]edirect|[Tt]he file|prompt\.txt)[\s\S]{0,200}?(?:[Dd]rop|[Dd]iscard|[Ii]gnor|[Ss]wallow|[Ww]ins|[Pp]reced|[Oo]verrid|\b[Ll]os|[Ss]ilent|only one|not both|never both)|(?:[Dd]rop|[Dd]iscard|[Ii]gnor|[Ss]wallow|[Ww]ins|[Pp]reced|[Oo]verrid|\b[Ll]os|[Ss]ilent|only one|not both|never both)[\s\S]{0,200}?(?:[Ss]tdin|[Ss]tandard input|[Pp]ipe|[Rr]edirect|[Tt]he file|prompt\.txt))'
